@@ -133,7 +133,7 @@
                font: 400 14px var(--rd-font-mono); color: var(--rd-dusk-05); transition: all .2s; }
   .pipe span.is-on { border-color: var(--rd-blue-03); color: var(--rd-white); background: color-mix(in oklch, var(--rd-blue-03) 14%, transparent); }
   .bars { padding: 12px 24px; display: flex; flex-direction: column; gap: 10px; position: relative; }
-  .bar { display: grid; grid-template-columns: 210px 1fr 64px; align-items: center; gap: 14px; font: 400 17px var(--rd-font-mono); color: var(--rd-dusk-03); }
+  .bar { display: grid; grid-template-columns: 220px 1fr 64px; align-items: center; gap: 14px; font: 400 17px var(--rd-font-mono); color: var(--rd-dusk-03); }
   .bar .track { position: relative; height: 18px; background: var(--rd-dusk-08); border-radius: var(--rd-radius-xs); }
   .bar .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: var(--rd-radius-xs); background: var(--rd-dusk-06); transition: width .5s ease; }
   .bar.is-win .fill { background: var(--rd-blue-03); } .bar.is-win { color: var(--rd-white); }
@@ -190,16 +190,22 @@
   "Side by side for the four prompts. Drag the slider to your daily volume: this is the model spend and model calls you stop paying for, just on routing.",
   "Now how it actually works under the hood.",
   "A Router holds intents. Each intent has a few example phrasings and a target. Matching embeds the query, finds the nearest examples, groups by intent, applies the threshold. Click 'How much have I got left?' — it misses. Add one example, run it again. No retraining, no redeploy.",
-  "This is the real SDK. pip install redis-iris, define intents with targets, match. Python, TypeScript, CLI, or HTTP. Redis Cloud or self-managed on Kubernetes.",
+  "This is what a developer does, in plain English: create a router, list the intents with a few example phrases and what to do, then match every message. The key sales point is step 4 — fixing a miss is adding a phrase, not a project.",
   "Four ways teams use it: agent routing, model selection, guardrails, workflow dispatch. The Router never runs the target, it returns it. Your app decides.",
   "Routing is step one. Here's the whole turn with Iris: route, recall, retrieve, record, with Lens tracing alongside and Agent Mesh keeping long responses deliverable.",
+  "Agent Memory. Two failure modes today: the agent forgets the user between sessions, or you replay the whole transcript and pay for it every turn.",
+  "Without memory: click the first prompt — new session, the agent has no idea what 'like last month' means. The second prompt is turn 38: right answer, 16k tokens.",
+  "With Agent Memory: record the session event, recall relevant long-term memories, send a summarized transcript. Same prompts, small prompts, personal answers.",
   "Agent Playbooks, formerly LangCache. Publish the answers your business already approved.",
-  "Agent Memory. Stop replaying transcripts.",
+  "Without playbooks: RAG over raw policy chunks, and the model paraphrases. The dispute window comes back as 90 days. Policy says 60.",
+  "With Agent Playbooks: a published FAQ returns word for word with no model call. When there's no FAQ, discover loads a skill preview so the agent follows your procedure.",
   "Context Gateway. One MCP endpoint, governed tools, no raw DB connections.",
+  "Without a gateway: the agent has production credentials and writes its own SQL. Click the first prompt — no customer filter, another customer's data. The export blows the context window.",
+  "With Context Gateway: search mode finds the right tool, the call is scoped by policy, repeats come from cache, and large results come back as a handle read in pages.",
   "Lens. See exactly what entered the prompt on every turn.",
   "Agent Mesh. Long responses survive a dropped connection.",
   "Customer proof points from the GA launch material.",
-  "Start with five intents from your top support tickets. You can be routing in an afternoon."
+  "Pick one painful turn — the question the agent gets most or gets wrong most. Route it, then layer on Memory, Playbooks, and Gateway."
 ]
 </script>
 </head>
@@ -307,20 +313,20 @@
 
 <!-- 8 · PLAYGROUND -->
 <section class="rd-slide theme-midnight has-eyebrow" data-screen-label="08 Playground">
-  <p class="rd-slide__eyebrow eyebrow-top">Routers · intents · examples · targets · scores</p>
+  <p class="rd-slide__eyebrow eyebrow-top">Intents · example phrases · what to do · score</p>
   <h2 class="rd-slide__title">Intents you define. Matches you can explain.</h2>
-  <p class="rd-slide__subtitle">Embed the query, find the nearest examples, group by intent, apply the threshold. No model call.</p>
+  <p class="rd-slide__subtitle">Compare the message to example phrases by meaning, pick the closest intent, check it clears the bar. No model call.</p>
   <div class="ide" id="pg" style="--tab-accent: var(--rd-blue-03)">
     <div class="ide__bar"><div class="ide__dots"><i></i><i></i><i></i></div>
       <div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/settings.svg)"></span>router: retail-banking</div>
       <div class="ide__tab"><span class="gl" style="--g:url(brand/assets/icons/product/search.svg)"></span>match</div>
-      <span class="spacer"></span><span class="ide__mode" style="--mode: var(--rd-blue-03)">min_score 0.75</span></div>
+      <span class="spacer"></span><span class="ide__mode" style="--mode: var(--rd-blue-03)">match bar 0.75</span></div>
     <div class="ide__main">
       <div class="term pg-cfg" id="pgCfg" style="font-size:18px; line-height:28px"></div>
       <div class="chat pg-chat" style="grid-template-rows: auto auto 1fr auto;">
-        <div class="pipe" id="pgPipe"><span>embed</span><span>knn examples</span><span>group by intent</span><span>threshold</span><span>return target</span></div>
+        <div class="pipe" id="pgPipe"><span>read meaning</span><span>compare examples</span><span>pick intent</span><span>check the bar</span><span>say what to do</span></div>
         <div class="bars" id="pgBars"></div>
-        <div style="display:flex; flex-direction:column; gap:0;"><pre class="json" id="pgJson"><span class="tok-com">// pick a query below</span></pre><button class="addex" id="pgAdd">+ add example “how much have i got left” → check_balance</button></div>
+        <div style="display:flex; flex-direction:column; gap:0;"><pre class="json" id="pgJson"><span class="tok-com">// pick a customer message below</span></pre><button class="addex" id="pgAdd">+ add example “how much have I got left” to check balance</button></div>
         <div class="chips" id="pgChips"></div>
       </div>
     </div>
@@ -336,19 +342,20 @@
 
 <!-- 9 · CODE -->
 <section class="rd-slide theme-midnight has-eyebrow" data-screen-label="09 Code">
-  <p class="rd-slide__eyebrow eyebrow-top">Developer guide</p>
-  <h2 class="rd-slide__title">From install to routed in one file.</h2>
-  <p class="rd-slide__subtitle">Python, TypeScript, the iris CLI, or plain HTTP. Redis Cloud or self-managed on Kubernetes.</p>
+  <p class="rd-slide__eyebrow eyebrow-top">What the developer does</p>
+  <h2 class="rd-slide__title">Setting up a router, in plain English.</h2>
+  <p class="rd-slide__subtitle">Pseudocode — no real syntax. Four steps, and the business can tune it after launch.</p>
   <div class="codepane">
-    <div class="ide__bar"><div class="ide__dots"><i></i><i></i><i></i></div><div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/code.svg)"></span>router_setup.py</div></div>
+    <div class="ide__bar"><div class="ide__dots"><i></i><i></i><i></i></div><div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/code.svg)"></span>router setup · pseudocode</div></div>
     <pre class="code" id="codeSlide"></pre>
   </div>
   <div class="aside">
-    <div class="card" style="padding:24px 28px; gap:12px;"><span class="k">Install</span><div class="cmdline">pip install 'redis-iris&gt;=1.0.0'</div><div class="cmdline">npm i @redis-iris/intent-router</div></div>
-    <div class="card" style="padding:24px 28px; gap:12px; flex:1;"><span class="k">Connect</span>
-      <p>Set <span class="mono cool">IRIS_INTENT_ROUTER_URL</span>, <span class="mono cool">_ID</span>, and <span class="mono cool">_API_KEY</span>.</p>
-      <p>Each Router is its own access boundary with read, write, and full grants.</p>
-      <p class="foot">Tune strictness on the Router, each intent, or a single request.</p></div>
+    <div class="card" style="padding:24px 28px; gap:12px;"><span class="k">What it takes</span>
+      <p>A Redis Cloud account, or self-managed on Kubernetes.</p><p>A handful of example phrases per intent.</p><p>Works from any language the team already uses.</p></div>
+    <div class="card" style="padding:24px 28px; gap:12px; flex:1;"><span class="k">Talk track</span>
+      <p>“No model call decides the route.”</p>
+      <p>“The business can add phrases and change thresholds live.”</p>
+      <p class="foot">“Each router has its own access controls.”</p></div>
   </div>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">09</span></div>
 </section>
@@ -430,11 +437,11 @@
 <!-- 18 · GET STARTED -->
 <section class="rd-slide theme-midnight has-eyebrow" data-screen-label="18 Get started">
   <p class="rd-slide__eyebrow eyebrow-top">Get started</p>
-  <h2 class="rd-slide__title">Route your first intent this afternoon.</h2>
+  <h2 class="rd-slide__title">Start with one turn, then add the rest.</h2>
   <p class="rd-slide__subtitle">redis.io/iris · redis.io/docs/latest/develop/ai/context-engine</p>
   <div class="grid steps" style="grid-template-columns: repeat(4, 1fr);">
-    <div class="card"><h3>Install.</h3><div class="cmdline" style="font-size:17px">pip install 'redis-iris&gt;=1.0.0'</div><p>Includes the iris CLI.</p></div>
-    <div class="card"><h3>Create a Router.</h3><p>In the Redis Cloud console, or self-managed on Kubernetes. Grab an agent key.</p></div>
+    <div class="card"><h3>Pick one painful turn.</h3><p>The question your agent gets most, or gets wrong most.</p></div>
+    <div class="card"><h3>Create a Router.</h3><p>In the Redis Cloud console, or self-managed on Kubernetes.</p></div>
     <div class="card"><h3>Define five intents.</h3><p>Pull them from your top support tickets. Three examples each. Add a target.</p></div>
     <div class="card"><h3>Add the rest of the turn.</h3><p>Agent Memory, Playbooks, and Context Gateway. Trace it all in Lens.</p></div>
   </div>
@@ -446,31 +453,28 @@
 <script>
 /* ============ data ============ */
 const PRICE = 3 / 1e6; // $ per token, illustrative blended
-// ponytail: one-pass highlighter, assumes no '#' inside strings
-const kw = s => { const i = s.indexOf('#'), code = i < 0 ? s : s.slice(0, i), com = i < 0 ? '' : `<span class="tok-com">${s.slice(i)}</span>`;
-  return code.replace(/("[^"]*")|\b(def|return|if|not|from|import)\b/g, (m, str) => `<span class="${str ? 'tok-str' : 'tok-kw'}">${m}</span>`) + com; };
+// ponytail: pseudocode highlighter — CAPS verbs, "quoted" text, // comments
+const KW = /\b(WHEN|IF|ELSE|REPLY|ASK|LOAD|SAVE|RECALL|GET|SEARCH|LOOK UP|FIND|CALL|RUN|MATCH|START|CREATE|ADD)\b/g;
+const kw = s => { const i = s.indexOf('//'), code = i < 0 ? s : s.slice(0, i), com = i < 0 ? '' : `<span class="tok-com">${s.slice(i)}</span>`;
+  return code.replace(/("[^"]*"|“[^”]*”)/g, '<span class="tok-str">$1</span>').replace(KW, '<span class="tok-kw">$1</span>') + com; };
 
 const CODE = {
   without: [
-    '# agent.py — the model decides everything',
-    'def handle_turn(user, msg):',
-    '    tools = load_all_tool_schemas()      # 14 tools ≈ 1.6k tokens',
-    '    plan = llm.chat(ROUTER_PROMPT, msg, tools=tools)',
-    '    if not guard_llm.is_allowed(msg, plan):',
-    '        return refuse()',
-    '    data = call_tool(plan.tool_call)     # hope it picked right',
-    '    return llm.chat(ANSWER_PROMPT, msg, data)',
+    'WHEN a customer sends a message:',
+    '    LOAD all 14 tool descriptions          // ~1,600 extra tokens',
+    '    ASK big model: "which tool fits?"      // model call 1',
+    '    ASK guard model: "is this allowed?"    // model call 2',
+    '    IF not allowed: REPLY "Sorry, I can’t help"',
+    '    RUN whichever tool the model picked    // hope it’s right',
+    '    ASK big model to write the reply       // model call 3',
   ],
   with: [
-    '# agent.py — route first, think only when needed',
-    'router = IntentRouter.from_env()',
-    'def handle_turn(user, msg):',
-    '    best = router.match(msg).best        # embed + vector search',
-    '    if not best: return guardrail_reply()',
-    '    if best.target.type == "workflow":',
-    '        return start(best.target.ref, user)',
-    '    data = call_tool(best.target.ref, user)',
-    '    return small_llm.chat(ANSWER_PROMPT, msg, data)',
+    'WHEN a customer sends a message:',
+    '    MATCH the message to an intent         // Intent Router, no model call',
+    '    IF nothing matches: REPLY "I can only help with your accounts"',
+    '    IF the intent is sensitive: START the approval workflow',
+    '    RUN the tool linked to the intent',
+    '    ASK small model to write the reply     // the only model call',
   ],
 };
 
@@ -478,56 +482,215 @@ const L = (hl, call, ms, res, o = {}) => ({ hl, call, ms, res, tok: 0, llm: 0, .
 const S = {
   balance: { q: 'What is my bank account balance?',
     without: { steps: [
-      L(2, 'load_all_tool_schemas()', 3, '14 tool schemas · 1,620 tokens into the prompt'),
-      L(3, 'llm.chat  model=large  in 2,140 tok', 1180, 'tool_call → get_account_summary(account="checking")', { tok: 2188, llm: 1 }),
-      L(4, 'guard_llm.is_allowed  in 610 tok', 420, 'allowed = true', { tok: 616, llm: 1 }),
-      L(6, 'accounts.get_account_summary()', 45, '200 OK · 1.2 KB JSON'),
-      L(7, 'llm.chat  model=large  in 980 tok', 860, 'answer · 62 tok', { tok: 1042, llm: 1 })],
+      L(1, 'Load all 14 tool descriptions', 3, '1,620 tokens added to the prompt'),
+      L(2, 'Ask big model: which tool?', 1180, 'Model picked: account summary', { tok: 2188, llm: 1 }),
+      L(3, 'Ask guard model: allowed?', 420, 'Yes', { tok: 616, llm: 1 }),
+      L(5, 'Run tool: account summary', 45, 'Got the account data'),
+      L(6, 'Ask big model to write the reply', 860, 'Reply written', { tok: 1042, llm: 1 })],
       answer: 'Your checking account balance is $4,218.52.', ok: 'warn', verdict: 'Correct — but 3 model calls and 2.5 s to read one number.' },
     with: { steps: [
-      L(3, 'router.match("What is my bank account balance?")', 9, 'check_balance · score 0.93 · target tool:accounts.balance', { cls: 'ok' }),
-      L(7, 'accounts.balance(user)', 45, '200 OK · {"checking": 4218.52}'),
-      L(8, 'small_llm.chat  model=small  in 310 tok', 280, 'answer · 18 tok', { tok: 328, llm: 1 })],
+      L(1, 'Match to an intent', 9, 'Intent: check balance · 93% match · tool: balance lookup', { cls: 'ok' }),
+      L(4, 'Run tool: balance lookup', 45, 'Checking: $4,218.52'),
+      L(5, 'Ask small model to write the reply', 280, 'Reply written', { tok: 328, llm: 1 })],
       answer: 'Your checking account balance is $4,218.52.', ok: 'ok', verdict: 'Same answer. Routed in 9 ms with zero model calls.' } },
 
   budget: { q: 'How much have I got left?',
     without: { steps: [
-      L(2, 'load_all_tool_schemas()', 3, '14 tool schemas · 1,620 tokens into the prompt'),
-      L(3, 'llm.chat  model=large  in 2,122 tok', 1240, 'tool_call → get_spending_budget(period="month")', { tok: 2170, llm: 1, cls: 'warn' }),
-      L(4, 'guard_llm.is_allowed  in 610 tok', 410, 'allowed = true', { tok: 616, llm: 1 }),
-      L(6, 'budgets.get_spending_budget()', 60, '200 OK · 3.8 KB JSON'),
-      L(7, 'llm.chat  model=large  in 1,040 tok', 920, 'answer · 61 tok', { tok: 1101, llm: 1 })],
+      L(1, 'Load all 14 tool descriptions', 3, '1,620 tokens added to the prompt'),
+      L(2, 'Ask big model: which tool?', 1240, 'Model picked: monthly budget', { tok: 2170, llm: 1, cls: 'warn' }),
+      L(3, 'Ask guard model: allowed?', 410, 'Yes', { tok: 616, llm: 1 }),
+      L(5, 'Run tool: monthly budget', 60, 'Got the budget data'),
+      L(6, 'Ask big model to write the reply', 920, 'Reply written', { tok: 1101, llm: 1 })],
       answer: 'You have $612 left in your monthly dining budget.', ok: 'err', verdict: 'Wrong tool. They meant their balance — and the next run may pick something else.' },
     with: { steps: [
-      L(3, 'router.match("How much have I got left?")', 10, 'check_balance · score 0.97 · matched example "how much have i got left"', { cls: 'ok' }),
-      L(7, 'accounts.balance(user)', 45, '200 OK · {"checking": 4218.52}'),
-      L(8, 'small_llm.chat  model=small  in 310 tok', 280, 'answer · 18 tok', { tok: 328, llm: 1 })],
+      L(1, 'Match to an intent', 10, 'Intent: check balance · 97% match · example “how much have I got left”', { cls: 'ok' }),
+      L(4, 'Run tool: balance lookup', 45, 'Checking: $4,218.52'),
+      L(5, 'Ask small model to write the reply', 280, 'Reply written', { tok: 328, llm: 1 })],
       answer: 'You have $4,218.52 in checking.', ok: 'ok', verdict: 'Ops added one example phrase on Tuesday. No prompt change, no redeploy.' } },
 
   transfer: { q: 'Send $500 to Sam.',
     without: { steps: [
-      L(2, 'load_all_tool_schemas()', 3, '14 tool schemas · 1,620 tokens into the prompt'),
-      L(3, 'llm.chat  model=large  in 2,150 tok', 1310, 'tool_call → transfer_funds(to="Sam", amount=500)', { tok: 2205, llm: 1 }),
-      L(4, 'guard_llm.is_allowed  in 634 tok', 440, 'allowed = true  (user is authenticated)', { tok: 640, llm: 1 }),
-      L(6, 'payments.transfer_funds()', 180, '202 Accepted · $500.00 sent', { cls: 'err' }),
-      L(7, 'llm.chat  model=large  in 960 tok', 840, 'answer · 50 tok', { tok: 1010, llm: 1 })],
-      answer: 'Done — $500 is on its way to Sam.', ok: 'err', verdict: 'Money moved on a model’s judgment. No step-up approval.' },
+      L(1, 'Load all 14 tool descriptions', 3, '1,620 tokens added to the prompt'),
+      L(2, 'Ask big model: which tool?', 1310, 'Model picked: transfer money', { tok: 2205, llm: 1 }),
+      L(3, 'Ask guard model: allowed?', 440, 'Yes — customer is logged in', { tok: 640, llm: 1 }),
+      L(5, 'Run tool: transfer money', 180, '$500 sent', { cls: 'err' }),
+      L(6, 'Ask big model to write the reply', 840, 'Reply written', { tok: 1010, llm: 1 })],
+      answer: 'Done — $500 is on its way to Sam.', ok: 'err', verdict: 'Money moved on a model’s judgment. No approval step.' },
     with: { steps: [
-      L(3, 'router.match("Send $500 to Sam.")', 9, 'transfer_funds · score 0.94 · target workflow:step_up_approval', { cls: 'ok' }),
-      L(6, 'start("step_up_approval", user)', 30, 'push approval sent to device · awaiting user')],
-      answer: 'Approve the $500 transfer to Sam in your banking app to finish.', ok: 'ok', verdict: 'Sensitive intent goes to a governed workflow. Zero model calls.' } },
+      L(1, 'Match to an intent', 9, 'Intent: transfer money · 94% match · sensitive', { cls: 'ok' }),
+      L(3, 'Start the approval workflow', 30, 'Approval request sent to the customer’s phone')],
+      answer: 'Approve the $500 transfer to Sam in your banking app to finish.', ok: 'ok', verdict: 'Sensitive request goes to a governed workflow. Zero model calls.' } },
 
   weather: { q: 'What’s the weather in Sydney?',
     without: { steps: [
-      L(2, 'load_all_tool_schemas()', 3, '14 tool schemas · 1,620 tokens into the prompt'),
-      L(3, 'llm.chat  model=large  in 2,118 tok', 1090, 'no tool_call · model drafts its own reply', { tok: 2160, llm: 1 }),
-      L(4, 'guard_llm.is_allowed  in 604 tok', 400, 'allowed = false', { tok: 610, llm: 1 }),
-      L(5, 'refuse()', 1, 'canned reply')],
+      L(1, 'Load all 14 tool descriptions', 3, '1,620 tokens added to the prompt'),
+      L(2, 'Ask big model: which tool?', 1090, 'No tool fits · model drafts its own reply', { tok: 2160, llm: 1 }),
+      L(3, 'Ask guard model: allowed?', 400, 'No', { tok: 610, llm: 1 }),
+      L(4, 'Reply “Sorry, I can’t help”', 1, 'Canned reply')],
       answer: 'Sorry, I can only help with your accounts.', ok: 'warn', verdict: '2,770 tokens and 1.5 s spent to say no.' },
     with: { steps: [
-      L(3, 'router.match("What’s the weather in Sydney?")', 8, 'no intent ≥ min_score 0.75 · best check_balance 0.31'),
-      L(4, 'guardrail_reply()', 1, 'canned reply')],
+      L(1, 'Match to an intent', 8, 'Nothing above the 75% bar · closest: check balance 31%'),
+      L(2, 'Reply “I can only help with your accounts”', 1, 'Canned reply')],
       answer: 'Sorry, I can only help with your accounts.', ok: 'ok', verdict: 'Caught before the agent. Zero model calls, zero tokens.' } },
+};
+
+/* ---- per-feature consoles: plain-English pseudocode; figures illustrative ---- */
+const FEAT = {
+  router: { code: CODE, S, label: { without: 'model picks the route', with: 'intent router' } },
+
+  memory: { label: { without: 'replay the chat', with: 'agent memory' },
+    code: {
+      without: [
+        'WHEN a customer sends a message:',
+        '    LOAD this session’s full chat history    // all of it, every turn',
+        '    ASK big model: history + message         // prompt grows every turn',
+        '    SAVE the message and reply to history',
+        '    // when the session ends, it’s all forgotten',
+      ],
+      with: [
+        'WHEN a customer sends a message:',
+        '    SAVE the message to Agent Memory         // as it happens',
+        '    RECALL facts about this customer         // from every past session',
+        '    GET a short summary of this chat         // not the whole transcript',
+        '    ASK model: facts + summary + message',
+        '    // Redis Iris pulls out new facts in the background',
+      ] },
+    S: {
+      fresh: { q: 'Move $200 to my Tokyo savings like last month.', ctx: 'new session, 3 weeks later',
+        without: { steps: [
+          L(1, 'Load chat history', 4, 'Empty — last month’s session is gone', { cls: 'warn' }),
+          L(2, 'Ask big model', 880, 'Reply written · 1,050-token prompt', { tok: 1094, llm: 1 }),
+          L(3, 'Save to history', 3, 'Saved to this session only')],
+          answer: 'Which savings account do you mean, and how much did you move last month?', ok: 'err', verdict: 'The agent forgot the customer. They have to repeat themselves.' },
+        with: { steps: [
+          L(1, 'Save message', 3, 'Saved'),
+          L(2, 'Recall customer facts', 6, 'Found: “saving for Tokyo” · “moved $200 from checking on Oct 28”', { cls: 'ok' }),
+          L(3, 'Get chat summary', 2, '1 message · 40 tokens'),
+          L(4, 'Ask big model', 640, 'Reply written · 1,210-token prompt', { tok: 1248, llm: 1 })],
+          answer: 'Ready to move $200 from checking to Tokyo savings, same as October. Approve it in the app?', ok: 'ok', verdict: 'Remembered across sessions. No chat replay.' } },
+      long: { q: 'What was that fee you mentioned earlier?', ctx: 'turn 38 of a long chat',
+        without: { steps: [
+          L(1, 'Load chat history', 9, '37 earlier turns · 14,880 tokens', { cls: 'warn' }),
+          L(2, 'Ask big model', 3400, 'Reply written · 15,940-token prompt', { tok: 15981, llm: 1 }),
+          L(3, 'Save to history', 3, 'History now 38 turns')],
+          answer: 'It was a $35 overdraft fee on November 2.', ok: 'warn', verdict: 'Right answer, 16k tokens. Every turn costs more than the last.' },
+        with: { steps: [
+          L(1, 'Save message', 3, 'Saved'),
+          L(2, 'Recall customer facts', 7, 'Found: “$35 overdraft fee on Nov 2 · asked for a waiver”', { cls: 'ok' }),
+          L(3, 'Get chat summary', 3, 'Summary of 31 older turns + last 6 · 980 tokens'),
+          L(4, 'Ask big model', 720, 'Reply written · 2,110-token prompt', { tok: 2162, llm: 1 })],
+          answer: 'It was a $35 overdraft fee on November 2. You asked about a waiver — want me to request one?', ok: 'ok', verdict: '7x smaller prompt, and it remembered the waiver request.' } },
+      pref: { q: 'Send me my statement the usual way.', ctx: 'preference set 2 months ago',
+        without: { steps: [
+          L(1, 'Load chat history', 4, 'Empty — the preference was set in an old session', { cls: 'warn' }),
+          L(2, 'Ask big model', 860, 'Reply written', { tok: 1070, llm: 1 })],
+          answer: 'Sure — would you like it by email, SMS, or post?', ok: 'err', verdict: '“The usual way” means nothing without long-term memory.' },
+        with: { steps: [
+          L(1, 'Save message', 3, 'Saved'),
+          L(2, 'Recall customer facts', 6, 'Found: contact preference “email only, no SMS”', { cls: 'ok' }),
+          L(4, 'Ask big model', 610, 'Reply written', { tok: 1146, llm: 1 })],
+          answer: 'Done — your November statement is on its way to your email.', ok: 'ok', verdict: 'Learned once in the background, recalled when it matters.' } },
+    } },
+
+  playbooks: { label: { without: 'model writes answers', with: 'agent playbooks' },
+    code: {
+      without: [
+        'WHEN a customer asks a question:',
+        '    SEARCH policy documents for related text  // ~3,000 tokens of raw text',
+        '    ASK big model to write an answer          // a fresh paraphrase every time',
+      ],
+      with: [
+        'WHEN a customer asks a question:',
+        '    LOOK UP the approved FAQs                 // Agent Playbooks',
+        '    IF close match: REPLY with the approved answer   // no model call',
+        '    ELSE FIND the approved procedure (skill)  // loaded only when needed',
+        '    ASK model to follow that procedure',
+      ] },
+    S: {
+      dispute: { q: 'How do I dispute a charge?',
+        without: { steps: [
+          L(1, 'Search policy documents', 35, '8 chunks · 3,080 tokens'),
+          L(2, 'Ask big model to write an answer', 1880, 'Answer says “dispute within 90 days”', { tok: 3336, llm: 1, cls: 'err' })],
+          answer: 'You can dispute any charge within 90 days from the Transactions tab.', ok: 'err', verdict: 'Paraphrased the policy wrong — it’s 60 days. Nobody approved this answer.' },
+        with: { steps: [
+          L(1, 'Look up approved FAQs', 8, 'Match: “Dispute a charge” · version 3 · 94%', { cls: 'ok' }),
+          L(2, 'Reply with the approved answer', 0, 'No model call')],
+          answer: 'Open the transaction, tap “Report a problem”, and choose “I don’t recognise this”. You have 60 days from the statement date.', ok: 'ok', verdict: 'Approved answer, word for word. Zero model calls.' } },
+      wire: { q: 'What’s the cutoff for same-day wires?',
+        without: { steps: [
+          L(1, 'Search policy documents', 33, '8 chunks · 2,960 tokens'),
+          L(2, 'Ask big model to write an answer', 1720, 'Answer written', { tok: 3178, llm: 1 })],
+          answer: 'Same-day wires need to be submitted by 4 p.m. ET on business days.', ok: 'warn', verdict: 'Right this time. 3.2k tokens to re-say a published FAQ.' },
+        with: { steps: [
+          L(1, 'Look up approved FAQs', 7, 'Match: “Same-day wire cutoff” · version 2 · 92%', { cls: 'ok' }),
+          L(2, 'Reply with the approved answer', 0, 'No model call')],
+          answer: 'Same-day wires need to be submitted by 4 p.m. ET on business days.', ok: 'ok', verdict: 'Same answer in 7 ms, every time, for every customer.' } },
+      limit: { q: 'Help me raise my credit limit.',
+        without: { steps: [
+          L(1, 'Search policy documents', 34, '8 chunks · 3,010 tokens'),
+          L(2, 'Ask big model to write an answer', 2100, 'Model improvises the steps', { tok: 3310, llm: 1, cls: 'warn' })],
+          answer: 'Sure! I’ve increased your limit to $15,000.', ok: 'err', verdict: 'Invented a process and promised something it can’t deliver.' },
+        with: { steps: [
+          L(1, 'Look up approved FAQs', 8, 'Closest FAQ 61% · not close enough'),
+          L(3, 'Find the approved procedure', 9, 'Skill: credit limit increase · short preview loaded', { cls: 'ok' }),
+          L(4, 'Ask model to follow the procedure', 760, 'Step 1: confirm income', { tok: 1028, llm: 1 })],
+          answer: 'I can start a limit increase request. First, can you confirm your current annual income?', ok: 'ok', verdict: 'The agent follows your approved process, loaded only when needed.' } },
+    } },
+
+  gateway: { label: { without: 'agent has the database', with: 'context gateway' },
+    code: {
+      without: [
+        'WHEN a customer asks about their data:',
+        '    // the agent holds the production database password',
+        '    ASK big model to write a database query   // model writes the query',
+        '    RUN that query on the production database',
+        '    ASK big model to write a reply from the raw rows',
+      ],
+      with: [
+        'WHEN a customer asks about their data:',
+        '    FIND the right tool via Context Gateway   // one secure entry point',
+        '    ASK model to fill in the tool’s details',
+        '    CALL the tool through the gateway         // rules limit it to this customer',
+        '    ASK model to write the reply',
+      ] },
+    S: {
+      txns: { q: 'Show my last 5 card transactions.',
+        without: { steps: [
+          L(2, 'Ask big model to write a query', 1420, 'Query: newest 5 transactions — no customer filter', { tok: 2702, llm: 1, cls: 'err' }),
+          L(3, 'Run query on production', 120, '5 rows · from other customers', { cls: 'err' }),
+          L(4, 'Ask big model to write the reply', 780, 'Reply written', { tok: 930, llm: 1 })],
+          answer: 'Your last 5: Uber $23.10, Woolworths $88.40, Qantas $612.00, Apple $4.99, Shell $71.25.', ok: 'err', verdict: 'Model-written query returned another customer’s transactions.' },
+        with: { steps: [
+          L(1, 'Find the right tool', 12, 'Tool: recent transactions'),
+          L(2, 'Ask model to fill in details', 420, 'Last 5 transactions', { tok: 560, llm: 1 }),
+          L(3, 'Call tool through the gateway', 38, '5 rows · only this customer’s', { cls: 'ok' }),
+          L(4, 'Ask model to write the reply', 560, 'Reply written', { tok: 710, llm: 1 })],
+          answer: 'Your last 5: Netflix $15.99, Coles $64.20, Opal $8.40, Spotify $11.99, Uber $19.80.', ok: 'ok', verdict: 'Governed tool, limited to this customer. No database password in the agent.' } },
+      limit: { q: 'What’s my card limit?', ctx: 'asked again 2 minutes later',
+        without: { steps: [
+          L(2, 'Ask big model to write a query', 1380, 'Query: card limit for this customer', { tok: 2650, llm: 1 }),
+          L(3, 'Run query on production', 95, '1 row'),
+          L(4, 'Ask big model to write the reply', 620, 'Reply written', { tok: 722, llm: 1 })],
+          answer: 'Your card limit is $8,000.', ok: 'warn', verdict: 'Same question, same query written again, same database hit.' },
+        with: { steps: [
+          L(1, 'Find the right tool', 11, 'Tool: card limit'),
+          L(2, 'Ask model to fill in details', 390, 'Card limit', { tok: 512, llm: 1 }),
+          L(3, 'Call tool through the gateway', 2, 'Served from cache — asked 2 minutes ago', { cls: 'ok' }),
+          L(4, 'Ask model to write the reply', 420, 'Reply written', { tok: 542, llm: 1 })],
+          answer: 'Your card limit is $8,000.', ok: 'ok', verdict: 'Repeat call served from the gateway cache in 2 ms.' } },
+      export: { q: 'List every transaction from 2026.',
+        without: { steps: [
+          L(2, 'Ask big model to write a query', 1400, 'Query: every transaction in 2026', { tok: 2668, llm: 1 }),
+          L(3, 'Run query on production', 640, '4,812 rows · 212,000 tokens'),
+          L(4, 'Ask big model to write the reply', 0, 'Error: too much data for the model', { cls: 'err', llm: 1 })],
+          answer: 'Sorry, something went wrong. Please try again.', ok: 'err', verdict: 'Raw results overflowed the model. The turn failed.' },
+        with: { steps: [
+          L(1, 'Find the right tool', 12, 'Tool: transactions by period'),
+          L(2, 'Ask model to fill in details', 410, 'Year: 2026', { tok: 548, llm: 1 }),
+          L(3, 'Call tool through the gateway', 64, '4,812 rows → compressed · sent in pages', { cls: 'ok' }),
+          L(4, 'Ask model to write the reply', 820, 'Reply written', { tok: 1470, llm: 1 })],
+          answer: 'You have 4,812 transactions in 2026. Here are the first 200 — want a spreadsheet of all of them?', ok: 'ok', verdict: 'Big result kept out of the model and read a page at a time.' } },
+    } },
 };
 
 const totals = r => r.steps.reduce((a, s) => ({ ms: a.ms + s.ms, tok: a.tok + s.tok, llm: a.llm + s.llm }), { ms: 0, tok: 0, llm: 0 });
@@ -542,13 +705,13 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /* ============ sim (slides 4, 5) ============ */
 function mountSim(root) {
-  const mode = root.dataset.mode, w = mode === 'with';
+  const mode = root.dataset.mode, w = mode === 'with', F = FEAT[root.dataset.feature || 'router'];
   root.style.setProperty('--tab-accent', w ? 'var(--rd-blue-03)' : 'var(--rd-hyper-05)');
   root.innerHTML = `
     <div class="ide__bar"><div class="ide__dots"><i></i><i></i><i></i></div>
-      <div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/code.svg)"></span>agent.py</div>
+      <div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/code.svg)"></span>agent logic · pseudocode</div>
       <div class="ide__tab"><span class="gl" style="--g:url(brand/assets/icons/product/cli.svg)"></span>terminal</div>
-      <span class="spacer"></span><span class="ide__mode" style="--mode:${w ? 'var(--rd-blue-03)' : 'var(--rd-hyper-04)'}">${w ? 'intent router' : 'llm routing'}</span></div>
+      <span class="spacer"></span><span class="ide__mode" style="--mode:${w ? 'var(--rd-blue-03)' : 'var(--rd-hyper-04)'}">${F.label[mode]}</span></div>
     <div class="ide__main">
       <div class="ide__left"><pre class="code" style="--hl:${w ? 'var(--rd-blue-03)' : 'var(--rd-hyper-05)'}"></pre><div class="term"></div></div>
       <div class="chat">
@@ -564,7 +727,7 @@ function mountSim(root) {
       <div class="meter"><b data-m="cost">—</b><small>Model spend / 1M turns</small></div>
     </div>`;
   const code = root.querySelector('.code'), term = root.querySelector('.term'), log = root.querySelector('.chat__log'), chips = root.querySelector('.chips');
-  code.innerHTML = CODE[mode].map(l => `<div class="ln">${kw(esc(l))}</div>`).join('');
+  code.innerHTML = F.code[mode].map(l => `<div class="ln">${kw(esc(l))}</div>`).join('');
   const lines = [...code.children], m = k => root.querySelector(`[data-m="${k}"]`);
   const setM = t => {
     m('ms').textContent = fmtMs(t.ms); m('llm').textContent = t.llm; m('tok').textContent = fmt(t.tok); m('cost').textContent = money(t.tok * PRICE * 1e6);
@@ -573,7 +736,7 @@ function mountSim(root) {
     [m('ms'), m('llm'), m('tok'), m('cost')].forEach(b => b.parentElement.classList.add(good ? 'is-good' : 'is-bad'));
   };
   let busy = false;
-  for (const [key, s] of Object.entries(S)) {
+  for (const s of Object.values(F.S)) {
     const b = el('button', 'chip', esc(s.q));
     b.addEventListener('click', async () => {
       b.blur(); if (busy) return; busy = true; chips.querySelectorAll('.chip').forEach(c => c.disabled = true);
@@ -581,7 +744,7 @@ function mountSim(root) {
       log.append(el('div', 'msg user', esc(s.q)));
       const typing = log.appendChild(el('div', 'msg bot typing'));
       const t = { ms: 0, tok: 0, llm: 0 }; setM(t);
-      term.append(el('div', 'l muted', `$ handle_turn(u_42, "${esc(s.q)}")`));
+      term.append(el('div', 'l muted', `New message from customer u_42` + (s.ctx ? ` · ${esc(s.ctx)}` : '')));
       for (const st of r.steps) {
         lines.forEach(x => x.classList.remove('is-hl')); lines[st.hl].classList.add('is-hl');
         const c = term.appendChild(el('div', 'l call spin', esc(st.call)));
@@ -601,8 +764,6 @@ function mountSim(root) {
     chips.append(b);
   }
 }
-document.querySelectorAll('.sim').forEach(mountSim);
-
 /* ============ compare (slide 6) ============ */
 (() => {
   const outcome = { ok: '<span class="good">✓ right</span>', warn: '<span class="bad">! slow</span>', err: '<span class="bad">✗ wrong</span>' };
@@ -626,17 +787,17 @@ document.querySelectorAll('.sim').forEach(mountSim);
 /* ============ playground (slide 8) ============ */
 (() => {
   const intents = [
-    ['check_balance', 'tool:accounts.balance', ['what is my balance', 'how much is in my account', 'show my checking balance']],
-    ['transfer_funds', 'workflow:step_up_approval', ['send money to', 'transfer $ to', 'pay my friend back']],
-    ['dispute_charge', 'agent:disputes', ['i don’t recognise this charge', 'dispute a transaction']],
-    ['spending_budget', 'tool:budgets.get', ['how much can i spend on dining', 'my monthly budget']],
+    ['check balance', 'look up the balance', ['what is my balance', 'how much is in my account', 'show my checking balance']],
+    ['transfer money', 'start the approval workflow', ['send money to', 'transfer $ to', 'pay my friend back']],
+    ['dispute a charge', 'hand off to the disputes agent', ['I don’t recognise this charge', 'dispute a transaction']],
+    ['spending budget', 'look up the budget', ['how much can I spend on dining', 'my monthly budget']],
   ];
   const cfg = document.getElementById('pgCfg');
   const renderCfg = extra => {
     cfg.innerHTML = '';
-    cfg.append(el('div', 'l muted', '$ iris intent-router intents list'));
+    cfg.append(el('div', 'l muted', 'Intents in router “retail-banking”'));
     intents.forEach(([n, t, ex]) => {
-      cfg.append(el('div', 'l', `<span class="cool">${n}</span>  <span class="muted">→</span> ${t}`));
+      cfg.append(el('div', 'l', `<span class="cool">${n}</span>  <span class="muted">→ then do:</span> ${t}`));
       const all = n === 'check_balance' && extra ? [...ex, extra] : ex;
       all.forEach(x => cfg.append(el('div', 'l ' + (x === extra ? 'warn' : 'muted'), `    “${esc(x)}”`)));
     });
@@ -661,39 +822,34 @@ document.querySelectorAll('.sim').forEach(mountSim);
     [...bars.children].forEach((b, i) => { b.querySelector('.fill').style.width = sc[i] * 100 + '%'; b.querySelector('.sc').textContent = sc[i].toFixed(2); b.classList.toggle('is-win', hit && i === best); });
     document.getElementById('pgLat').textContent = (7 + Math.round(Math.random() * 4)) + ' ms';
     json.innerHTML = hit
-      ? `<span class="tok-com">// POST /match  {"query": "${esc(q)}"}</span>\n{"items": [{\n  "name": <span class="tok-str">"${intents[best][0]}"</span>, "score": ${sc[best].toFixed(2)},\n  "target": {"type": <span class="tok-str">"${intents[best][1].split(':')[0]}"</span>, "ref": <span class="tok-str">"${intents[best][1].split(':')[1]}"</span>}\n}]}`
-      : `<span class="tok-com">// POST /match  {"query": "${esc(q)}"}</span>\n{"items": []}   <span class="tok-com">// nothing ≥ 0.75 → your fallback</span>`;
+      ? `<span class="tok-com">Customer said: “${esc(q)}”</span>\nBest match:  <span class="cool">${intents[best][0]}</span>\nScore:       ${sc[best].toFixed(2)}  (bar is 0.75)\nThen do:     <span class="tok-str">${intents[best][1]}</span>`
+      : `<span class="tok-com">Customer said: “${esc(q)}”</span>\nBest match:  <span class="hot">none above the 0.75 bar</span>\nThen do:     <span class="tok-str">politely redirect</span>`;
     add.classList.toggle('is-show', q === 'How much have I got left?' && !added);
   }
   Object.keys(Q).forEach(q => { const b = el('button', 'chip', esc(q)); b.addEventListener('click', () => { b.blur(); run(q); }); chips.append(b); });
-  add.addEventListener('click', () => { add.blur(); added = true; rev++; document.getElementById('pgRev').textContent = 'rev ' + rev; renderCfg('how much have i got left'); run(last); });
+  add.addEventListener('click', () => { add.blur(); added = true; rev++; document.getElementById('pgRev').textContent = 'rev ' + rev; renderCfg('how much have I got left'); run(last); });
 })();
 
 /* ============ code slide (9) ============ */
 document.getElementById('codeSlide').innerHTML = [
-  'from redis_iris.intent_router import IntentRouter, Target',
+  '// 1. Create a router in Redis Cloud',
+  'CREATE router "retail-banking"',
   '',
-  'router = IntentRouter.from_env()',
+  '// 2. Describe what customers want, with a few example phrases',
+  'ADD intent "check balance"',
+  '    examples: "what is my balance", "how much is in my account"',
+  '    then do:  look up the balance',
+  'ADD intent "transfer money"',
+  '    examples: "send money to", "pay my friend back"',
+  '    then do:  start the approval workflow     // sensitive',
   '',
-  'router.define(',
-  '    "check_balance",',
-  '    description="The customer wants their account balance.",',
-  '    target=Target("tool", "accounts.balance"),',
-  '    examples=["what is my balance", "how much is in my account"],',
-  ')',
-  'router.define(',
-  '    "transfer_funds",',
-  '    target=Target("workflow", "step_up_approval"),',
-  '    examples=["send money to", "transfer $ to", "pay my friend back"],',
-  ')',
+  '// 3. On every chat turn',
+  'MATCH the customer’s message → best intent + score',
+  'IF the score clears the bar: do what the intent says',
+  'ELSE politely redirect',
   '',
-  'best = router.match("What is my bank account balance?").best',
-  'if best:',
-  '    print(best.name, round(best.score, 2), best.target)',
-  '',
-  '# fix a miss live: no retrain, no redeploy',
-  'router.add_examples("check_balance", ["how much have i got left"])',
-  'router.update("check_balance", min_score=0.8)',
+  '// 4. Fix a miss later — no retraining, no redeploy',
+  'ADD example "how much have I got left" to "check balance"',
 ].map(l => `<div class="ln">${kw(esc(l)) || ' '}</div>`).join('');
 
 /* ============ full turn (slide 11) ============ */
@@ -703,30 +859,30 @@ document.getElementById('codeSlide').innerHTML = [
   const T = (p, cap, txt, ms = 0, o = {}) => ({ p, cap, txt, ms, tok: 0, llm: 0, ...o });
   const F = {
     'What is my bank account balance?': { steps: [
-      T('route', 'router', 'match → check_balance 0.93 · target tool:accounts.balance', 9),
-      T('recall', 'playbooks', 'discover → no published FAQ for live balances · skip', 4),
-      T('recall', 'memory', 'recall u_42 → “default account: checking” · “saving for Tokyo, $200/mo”', 6),
-      T('retrieve', 'gateway', 'call accounts.balance(u_42) → $4,218.52 · governed · cache off', 41),
-      T('answer', 'llm', 'answer · prompt = msg + 2 memories + 1 tool result · 340 tok', 290, { tok: 340, llm: 1 }),
-      T('record', 'memory', 'write session event · background extraction queued', 3),
-      T('record', 'lens', 'trace t_8f2 · 6 spans · 3 context items entered the prompt', 0)],
+      T('route', 'router', 'intent: check balance · 93% · then: look up balance', 9),
+      T('recall', 'playbooks', 'no approved FAQ for a live balance · skip', 4),
+      T('recall', 'memory', 'recalled: “default account: checking” · “saving for Tokyo, $200/mo”', 6),
+      T('retrieve', 'gateway', 'balance lookup → $4,218.52 · only this customer’s data', 41),
+      T('answer', 'llm', 'reply written from message + 2 facts + 1 lookup · 340 tokens', 290, { tok: 340, llm: 1 }),
+      T('record', 'memory', 'message saved · new facts extracted in the background', 3),
+      T('record', 'lens', 'turn traced · 6 steps · 3 pieces of context reached the model', 0)],
       answer: 'You have $4,218.52 in checking. Want me to move $200 to your Tokyo savings like last month?' },
     'How do I dispute a charge?': { steps: [
-      T('route', 'router', 'match → dispute_charge 0.91 · target agent:disputes', 8),
-      T('recall', 'playbooks', 'discover → faq:dispute_charge 0.94 · published answer returned', 5),
-      T('answer', 'playbooks', 'no model call needed · approved answer served as-is', 0),
-      T('record', 'memory', 'write session event', 3),
-      T('record', 'lens', 'trace t_8f3 · 4 spans · answer source: playbook', 0)],
+      T('route', 'router', 'intent: dispute a charge · 91% · then: disputes agent', 8),
+      T('recall', 'playbooks', 'approved FAQ found · 94% · answer returned as-is', 5),
+      T('answer', 'playbooks', 'no model call needed', 0),
+      T('record', 'memory', 'message saved', 3),
+      T('record', 'lens', 'turn traced · answer came from an approved playbook', 0)],
       answer: 'Open the transaction in the app, tap “Report a problem”, and choose “I don’t recognise this”. We’ll freeze the charge while we investigate.' },
     'Summarise my last 90 days (connection drops)': { steps: [
-      T('route', 'router', 'match → spending_summary 0.88 · target agent:insights', 9),
-      T('recall', 'memory', 'recall u_42 → “prefers short summaries”', 6),
-      T('retrieve', 'gateway', 'call transactions.summary(u_42, 90d) · result handle h_19 (large)', 64),
-      T('answer', 'llm', 'streaming answer · 1,120 tok', 900, { tok: 1120, llm: 1 }),
-      T('answer', 'mesh', 'client disconnected at event 41 · events retained in Redis Streams', 0, { cls: 'warn' }),
-      T('answer', 'mesh', 'client reconnected · resume from cursor 41 · 18 events replayed · 0 model calls', 12, { cls: 'ok' }),
-      T('record', 'memory', 'write session events · background extraction queued', 3),
-      T('record', 'lens', 'trace t_8f4 · 9 spans · 1 reconnect', 0)],
+      T('route', 'router', 'intent: spending summary · 88% · then: insights agent', 9),
+      T('recall', 'memory', 'recalled: “prefers short summaries”', 6),
+      T('retrieve', 'gateway', '90-day summary lookup · large result sent in pages', 64),
+      T('answer', 'llm', 'streaming the reply · 1,120 tokens', 900, { tok: 1120, llm: 1 }),
+      T('answer', 'mesh', 'customer’s connection dropped mid-reply · progress kept in Redis', 0, { cls: 'warn' }),
+      T('answer', 'mesh', 'customer reconnected · picked up where it left off · 0 extra model calls', 12, { cls: 'ok' }),
+      T('record', 'memory', 'messages saved · new facts extracted in the background', 3),
+      T('record', 'lens', 'turn traced · 9 steps · 1 reconnect', 0)],
       answer: 'Last 90 days: $8,940 out, $9,600 in. Dining up 18%. Biggest new spend: flights, $1,240.' },
   };
   const term = document.getElementById('ftTerm'), log = document.getElementById('ftLog'), chips = document.getElementById('ftChips');
@@ -764,43 +920,59 @@ document.getElementById('codeSlide').innerHTML = [
 /* ============ capability slides (12–16) ============ */
 (() => {
   const CAPS = [
-    { eb: 'Agent Playbooks · formerly LangCache', t: 'Stop paying the model to rewrite your FAQ.', s: 'Publish answers and procedures your business approved. Agents find them by meaning.',
-      p: ['The model regenerates answers you already wrote.', 'Two users, same question, two answers.', 'Every prompt tweak goes back through compliance.'], pc: 'Tokens and latency on every repeat. Answers nobody approved.',
-      v: ['Publish FAQs and skills once; agents discover them semantically.', 'A FAQ answers with no model call. A skill loads full instructions only when needed.', 'Resolved conversations propose new FAQs. A reviewer publishes them.'], vc: 'Consistent, approved answers — faster and cheaper.',
-      tr: 'playbooks.discover "how do i dispute a charge" → faq:dispute_charge · 0.94 · published answer · 0 model calls' },
-    { eb: 'Agent Memory', t: 'Remember the user, not the whole transcript.', s: 'Session and long-term memory, scoped by user, session, or namespace.',
+    { sim: 'memory', sw: ['Without memory · transcript replay', 'Your agent forgets, or pays to remember everything.', 'New session: it forgot. Long session: it replays every turn.'], sv: ['With Redis Agent Memory', 'Recall what matters. Record as you go.', 'Session events plus long-term memories extracted in the background.'],
+      eb: 'Agent Memory', t: 'Remember the user, not the whole transcript.', s: 'Session and long-term memory, scoped by user, session, or namespace.',
       p: ['Replay the full conversation on every turn.', 'The agent forgets the user between sessions.', 'You hand-write rules for what to keep.'], pc: 'Prompts bloat every turn. Users repeat themselves.',
       v: ['Write session events as they happen.', 'Background extraction keeps durable facts and preferences, with embeddings.', 'Recall only what’s relevant to this turn.'], vc: 'Smaller prompts, personal answers, no extraction code to own.',
-      tr: 'memory.recall u_42 → 2 facts · “default account: checking” · “saving for Tokyo” · 6 ms' },
-    { eb: 'Context Gateway', t: 'Governed tools, not a raw database connection.', s: 'One MCP endpoint for the tools of any MCP server and your Redis data.',
+      tr: 'Recall for customer u_42 → “default account: checking” · “saving for Tokyo” · 6 ms' },
+    { sim: 'playbooks', sw: ['Without playbooks · the model writes every answer', 'Same question, freshly improvised answer.', 'RAG over raw policy docs, paraphrased by the model on every turn.'], sv: ['With Redis Agent Playbooks', 'Serve the answer your business approved.', 'A published FAQ returns as-is. A skill loads only when the task needs it.'],
+      eb: 'Agent Playbooks · formerly LangCache', t: 'Stop paying the model to rewrite your FAQ.', s: 'Publish answers and procedures your business approved. Agents find them by meaning.',
+      p: ['The model regenerates answers you already wrote.', 'Two users, same question, two answers.', 'Every prompt tweak goes back through compliance.'], pc: 'Tokens and latency on every repeat. Answers nobody approved.',
+      v: ['Publish FAQs and skills once; agents discover them semantically.', 'A FAQ answers with no model call. A skill loads full instructions only when needed.', 'Resolved conversations propose new FAQs. A reviewer publishes them.'], vc: 'Consistent, approved answers — faster and cheaper.',
+      tr: '“How do I dispute a charge?” → approved FAQ, 94% match → answer sent as-is · 0 model calls' },
+    { sim: 'gateway', sw: ['Without a gateway · raw database access', 'The agent writes its own database queries.', 'Credentials in the agent, model-written queries, raw rows into the prompt.'], sv: ['With Redis Context Gateway', 'Governed tools through one MCP endpoint.', 'Search mode finds the tool. Policies scope the data. Cache and compression handle the rest.'],
+      eb: 'Context Gateway', t: 'Governed tools, not a raw database connection.', s: 'One MCP endpoint for the tools of any MCP server and your Redis data.',
       p: ['Live DB credentials in the agent, or model-written SQL.', 'Integration code for every data source.', 'Every new question means a new hand-built tool.'], pc: 'Security review stalls launch. Glue grows faster than features.',
       v: ['One MCP endpoint across your MCP servers and Redis data.', 'Model entities once; a Context Surface generates the tools.', 'Opt-in result cache with a TTL for tools that stay valid.'], vc: 'Governed access, fewer integrations, repeat calls from cache.',
-      tr: 'gateway.call accounts.balance(u_42) → governed tool · cache miss · 41 ms' },
+      tr: 'Balance lookup through the gateway → only this customer’s data · 41 ms' },
     { eb: 'Lens', beta: 1, t: 'See exactly what entered the prompt.', s: 'Turn-by-turn tracing of decisions, latency, token use, and evidence.',
       p: ['A wrong answer ships and nobody knows why.', 'Logs scattered across six services.', 'No record of the context the model actually saw.'], pc: 'Days of debugging per incident. Hard to pass audit.',
       v: ['Trace every turn: what each source returned and how long it took.', 'Memory, Playbooks, and Gateway calls show up with no extra code.', 'Latency, tokens, and evidence on one timeline.'], vc: 'Debug in minutes. Agents you can account for.',
-      tr: 'lens t_8f2 · route 9 ms · recall 10 ms · gateway 41 ms · llm 290 ms · prompt: 3 context items' },
+      tr: 'Route 9 ms · recall 10 ms · lookup 41 ms · model 290 ms · 3 pieces of context reached the model' },
     { eb: 'Agent Mesh', beta: 1, t: 'A dropped connection shouldn’t restart the answer.', s: 'Resume event delivery and share agent-to-agent task state, backed by Redis Streams.',
       p: ['Client drops mid-response; the agent starts over.', 'You build your own buffering and replay.', 'Agent-to-agent state lives in one process’s memory.'], pc: 'Duplicate model spend. Broken mobile and voice experiences.',
       v: ['Response events retained in Redis Streams.', 'Client reconnects with its last cursor and gets what it missed.', 'Task state shared across Python replicas.'], vc: 'Resilient long responses. No rework on reconnect.',
-      tr: 'mesh.resume stream:resp_77 from cursor 41 → 18 events replayed · 0 model calls' },
+      tr: 'Connection dropped → customer reconnects → reply resumes where it stopped · 0 extra model calls' },
   ];
   const tpl = document.getElementById('capTpl'), slot = document.getElementById('capSlot');
   const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
   CAPS.forEach((c, i) => {
-    const s = tpl.content.firstElementChild.cloneNode(true), n = String(12 + i).padStart(2, '0');
-    s.dataset.screenLabel = `${n} ${c.eb.split(' ·')[0]}`;
+    const s = tpl.content.firstElementChild.cloneNode(true);
+    s.dataset.screenLabel = c.eb.split(' ·')[0];
     s.querySelector('.rd-slide__eyebrow').textContent = c.eb;
     s.querySelector('.rd-slide__title').innerHTML = esc(c.t) + (c.beta ? '<span class="beta">BETA</span>' : '');
     s.querySelector('.rd-slide__subtitle').textContent = c.s;
     s.querySelector('.p').innerHTML = li(c.p); s.querySelector('.pc').textContent = c.pc;
     s.querySelector('.v').innerHTML = li(c.v); s.querySelector('.vc').textContent = c.vc;
     s.querySelector('.trace .t').textContent = c.tr;
-    s.querySelector('.rd-slide__footer-num').textContent = n;
     slot.before(s);
+    if (c.sim) for (const [m, [eb, t, sub]] of [['without', c.sw], ['with', c.sv]]) {
+      const x = el('section', 'rd-slide theme-midnight has-eyebrow');
+      x.dataset.screenLabel = `${c.eb.split(' ·')[0]} · ${m}`;
+      x.innerHTML = `<p class="rd-slide__eyebrow eyebrow-top">${esc(eb)}</p><h2 class="rd-slide__title">${esc(t)}</h2><p class="rd-slide__subtitle">${esc(sub)}</p>
+        <div class="ide sim" data-feature="${c.sim}" data-mode="${m}"></div><span class="note">Illustrative figures</span>${s.querySelector('.rd-slide__footer').outerHTML}`;
+      slot.before(x);
+    }
   });
   slot.remove(); tpl.remove();
 })();
+document.querySelectorAll('.sim').forEach(mountSim);
+// ponytail: number slides from DOM order so inserted slides never drift
+document.querySelectorAll('deck-stage > section').forEach((s, i) => {
+  const n = String(i + 1).padStart(2, '0');
+  s.querySelector('.rd-slide__footer-num').textContent = n;
+  s.dataset.screenLabel = n + ' ' + (s.dataset.screenLabel || '').replace(/^\d+\s*/, '');
+});
 </script>
 <script src="brand/scripts/deck-stage.js"></script>
 </body>
