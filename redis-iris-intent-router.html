@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Redis Iris Intent Router</title>
+<link rel="icon" href="brand/assets/redis-mark.svg" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="brand/styles/tokens.css" />
+<link rel="stylesheet" href="brand/styles/deck.css" />
+<style>
+  body { margin: 0; background: var(--rd-black); font-family: var(--rd-font-sans); }
+  deck-stage:not(:defined) { visibility: hidden; }
+
+  /* ---------- shared bits ---------- */
+  .mono { font-family: var(--rd-font-mono); }
+  .muted { color: var(--rd-dusk-05); }
+  .hot { color: var(--rd-hyper-04); }
+  .cool { color: var(--rd-blue-03); }
+  .gl { display: inline-block; width: 20px; height: 20px; background: currentColor; flex-shrink: 0;
+        -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+  .rd-slide .eyebrow-top { position: absolute; top: 56px; left: 80px; font-size: 18px; }
+  .rd-slide.has-eyebrow .rd-slide__title { top: 96px; }
+  .rd-slide.has-eyebrow .rd-slide__subtitle { top: 166px; }
+  .note { position: absolute; right: 80px; bottom: 84px; font: 400 16px/1 var(--rd-font-mono); color: var(--rd-dusk-05); letter-spacing: .04em; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--rd-blue-03); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* ---------- IDE shell ---------- */
+  .ide { position: absolute; top: 236px; left: 80px; right: 80px; bottom: 120px; display: grid;
+         grid-template-rows: 52px 1fr 112px; border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-lg);
+         background: var(--rd-midnight-02); overflow: hidden; }
+  .ide__bar { display: flex; align-items: stretch; border-bottom: 1px solid var(--rd-dusk-07); background: var(--rd-dusk-09); }
+  .ide__dots { display: flex; gap: 8px; align-items: center; padding: 0 20px; }
+  .ide__dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--rd-dusk-07); }
+  .ide__tab { display: flex; align-items: center; gap: 10px; padding: 0 22px; font: 400 18px var(--rd-font-mono);
+              color: var(--rd-dusk-05); border-right: 1px solid var(--rd-dusk-07); }
+  .ide__tab.is-on { color: var(--rd-white); background: var(--rd-midnight-02); box-shadow: inset 0 2px 0 var(--tab-accent, var(--rd-hyper-05)); }
+  .ide__bar .spacer { flex: 1; }
+  .ide__mode { display: flex; align-items: center; gap: 10px; padding: 0 22px; font: 400 16px var(--rd-font-mono);
+               letter-spacing: .08em; text-transform: uppercase; color: var(--mode, var(--rd-hyper-04)); }
+  .ide__main { display: grid; grid-template-columns: 1.18fr .82fr; min-height: 0; }
+  .ide__left { display: grid; grid-template-rows: auto 1fr; min-height: 0; border-right: 1px solid var(--rd-dusk-07); }
+
+  .code { margin: 0; padding: 14px 0; font: 400 18px/26px var(--rd-font-mono); color: var(--rd-dusk-03);
+          border-bottom: 1px solid var(--rd-dusk-07); counter-reset: ln; }
+  .code .ln { padding: 0 24px 0 0; white-space: pre; border-left: 3px solid transparent; transition: background .2s; }
+  .code .ln::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 52px; padding-right: 18px;
+                      text-align: right; color: var(--rd-dusk-06); }
+  .code .ln.is-hl { background: color-mix(in oklch, var(--hl, var(--rd-hyper-05)) 16%, transparent); border-left-color: var(--hl, var(--rd-hyper-05)); }
+  .tok-kw { color: var(--rd-blue-03); } .tok-str { color: var(--rd-purple-04); } .tok-com { color: var(--rd-dusk-05); }
+  .tok-fn { color: var(--rd-hyper-04); }
+
+  .term { position: relative; min-height: 0; overflow: auto; padding: 14px 24px 18px; font: 400 18px/28px var(--rd-font-mono); color: var(--rd-dusk-04); scrollbar-width: none; }
+  .term::before { content: "TERMINAL"; display: block; font-size: 13px; letter-spacing: .12em; color: var(--rd-dusk-06); margin-bottom: 6px; }
+  .term .l { white-space: pre-wrap; animation: fadein .2s ease both; }
+  .term .l.call::before { content: "▸ "; color: var(--rd-dusk-06); }
+  .term .l.res { color: var(--rd-dusk-03); padding-left: 28px; }
+  .term .l.ok { color: var(--rd-blue-03); } .term .l.warn { color: var(--rd-yellow-05); } .term .l.err { color: var(--rd-hyper-04); }
+  .term .l .ms { color: var(--rd-dusk-06); }
+  .term .tag { display: inline-block; min-width: 190px; color: var(--tagc, var(--rd-dusk-05)); }
+  .term .spin::after { content: " ⋯"; animation: blink .8s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- chat ---------- */
+  .chat { display: grid; grid-template-rows: 56px 1fr auto 72px; min-height: 0; background: var(--rd-midnight-base); }
+  .chat__head { display: flex; align-items: center; gap: 12px; padding: 0 24px; border-bottom: 1px solid var(--rd-dusk-07);
+                font: 400 18px var(--rd-font-mono); color: var(--rd-dusk-04); }
+  .chat__head img { height: 22px; }
+  .chat__log { min-height: 0; overflow: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: none; }
+  .msg { max-width: 86%; padding: 14px 18px; border-radius: var(--rd-radius-lg); font-size: 23px; line-height: 1.35; animation: fadein .25s ease both; }
+  .msg.user { align-self: flex-end; background: var(--rd-dusk-08); }
+  .msg.bot { align-self: flex-start; border: 1px solid var(--rd-dusk-07); }
+  .msg.bot.typing { color: var(--rd-dusk-05); font-family: var(--rd-font-mono); font-size: 18px; }
+  .msg.bot.typing::after { content: "thinking ⋯"; animation: blink .8s steps(2) infinite; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--rd-dusk-07); }
+  .chip { background: transparent; border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-md); padding: 9px 14px;
+          font-size: 19px; color: var(--rd-dusk-02); transition: border-color .15s, transform .1s; }
+  .chip:hover { border-color: var(--rd-dusk-05); }
+  .chip:active { transform: translateY(1px) scale(.99); }
+  .chip.is-done { border-color: var(--rd-dusk-06); color: var(--rd-dusk-05); }
+  .chip:disabled { opacity: .45; cursor: default; }
+  .chat__input { display: flex; align-items: center; gap: 12px; margin: 0 24px 16px; padding: 0 18px; border: 1px solid var(--rd-dusk-07);
+                 border-radius: var(--rd-radius-md); color: var(--rd-dusk-06); font-size: 20px; }
+  .chat__input span { flex: 1; }
+
+  /* ---------- meters ---------- */
+  .meters { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rd-dusk-07); background: var(--rd-dusk-09); }
+  .meter { padding: 16px 28px; border-right: 1px solid var(--rd-dusk-07); display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .meter:last-child { border-right: 0; }
+  .meter b { font: 500 40px/1 var(--rd-font-sans); color: var(--rd-white); font-variant-numeric: tabular-nums; }
+  .meter small { font: 400 14px var(--rd-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--rd-dusk-05); }
+  .meter.is-bad b { color: var(--rd-hyper-04); } .meter.is-good b { color: var(--rd-blue-03); }
+
+  /* ---------- cards / grids ---------- */
+  .grid { position: absolute; top: 260px; left: 80px; right: 80px; bottom: 130px; display: grid; gap: 24px; }
+  .card { border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-lg); padding: 32px; background: var(--rd-dusk-09); display: flex; flex-direction: column; gap: 16px; }
+  .card h3 { margin: 0; font-size: 34px; line-height: 1.15; }
+  .card p, .card li { margin: 0; font-size: 24px; line-height: 1.4; color: var(--rd-dusk-03); }
+  .card ul { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 12px; }
+  .card .k { font: 400 16px var(--rd-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--rd-dusk-05); }
+  .card.pain { border-color: color-mix(in oklch, var(--rd-hyper-05) 55%, var(--rd-dusk-07)); }
+  .card.pain .k { color: var(--rd-hyper-04); }
+  .card.value { border-color: color-mix(in oklch, var(--rd-blue-03) 55%, var(--rd-dusk-07)); }
+  .card.value .k { color: var(--rd-blue-03); }
+  .card .foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--rd-dusk-07); font-size: 24px; color: var(--rd-white); }
+
+  /* stack diagram (slide 2) */
+  .stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stack div { border: 1px dashed var(--rd-dusk-06); border-radius: var(--rd-radius-md); padding: 14px 16px; font-size: 21px; color: var(--rd-dusk-02); }
+  .stack div span { display: block; font: 400 15px var(--rd-font-mono); color: var(--rd-hyper-04); margin-top: 4px; }
+  .stack .agent { grid-column: 1 / -1; border: 1px solid var(--rd-dusk-05); text-align: center; background: var(--rd-dusk-08); }
+  .bigstat { font: 500 96px/1 var(--rd-font-sans); color: var(--rd-white); }
+
+  /* compare table */
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; }
+  .cmp th { text-align: left; font: 400 15px var(--rd-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--rd-dusk-05); padding: 0 14px 12px; }
+  .cmp th.w { color: var(--rd-hyper-04); } .cmp th.r { color: var(--rd-blue-03); }
+  .cmp td { padding: 14px; border-top: 1px solid var(--rd-dusk-07); font-variant-numeric: tabular-nums; }
+  .cmp td:first-child { color: var(--rd-white); }
+  .cmp td.w { color: var(--rd-dusk-03); } .cmp td.r { color: var(--rd-white); }
+  .cmp .bad { color: var(--rd-hyper-04); } .cmp .good { color: var(--rd-blue-03); }
+  .scale { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; align-items: end; }
+  .scale input { width: 100%; accent-color: var(--rd-hyper-05); }
+  .scale output { font: 500 52px/1 var(--rd-font-sans); display: block; font-variant-numeric: tabular-nums; }
+
+  /* playground */
+  .pg-cfg .l { white-space: pre; }
+  .pipe { display: flex; gap: 8px; padding: 16px 24px; border-bottom: 1px solid var(--rd-dusk-07); }
+  .pipe span { flex: 1; text-align: center; padding: 8px 4px; border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-md);
+               font: 400 14px var(--rd-font-mono); color: var(--rd-dusk-05); transition: all .2s; }
+  .pipe span.is-on { border-color: var(--rd-blue-03); color: var(--rd-white); background: color-mix(in oklch, var(--rd-blue-03) 14%, transparent); }
+  .bars { padding: 12px 24px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .bar { display: grid; grid-template-columns: 210px 1fr 64px; align-items: center; gap: 14px; font: 400 17px var(--rd-font-mono); color: var(--rd-dusk-03); }
+  .bar .track { position: relative; height: 18px; background: var(--rd-dusk-08); border-radius: var(--rd-radius-xs); }
+  .bar .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: var(--rd-radius-xs); background: var(--rd-dusk-06); transition: width .5s ease; }
+  .bar.is-win .fill { background: var(--rd-blue-03); } .bar.is-win { color: var(--rd-white); }
+  .bar .thr { position: absolute; top: -6px; bottom: -6px; left: 75%; width: 2px; background: var(--rd-yellow-05); }
+  .json { margin: 0 24px; padding: 14px 18px; border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-md); font: 400 16px/25px var(--rd-font-mono);
+          color: var(--rd-dusk-03); white-space: pre; min-height: 112px; }
+  .addex { margin: 8px 24px 0; align-self: start; background: transparent; border: 1px solid var(--rd-yellow-05); color: var(--rd-yellow-05);
+           border-radius: var(--rd-radius-md); padding: 10px 14px; font: 400 16px var(--rd-font-mono); visibility: hidden; }
+  .addex.is-show { visibility: visible; }
+  .pg-chat .chip { font-size: 17px; padding: 7px 12px; }
+  .pg-chat .chips { padding: 10px 24px; gap: 8px; }
+
+  /* code slide */
+  .codepane { position: absolute; top: 236px; left: 80px; width: 1080px; bottom: 120px; border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-lg); background: var(--rd-midnight-02); overflow: hidden; }
+  .codepane .code { border-bottom: 0; font-size: 19px; line-height: 26px; }
+  .aside { position: absolute; top: 236px; left: 1200px; right: 80px; bottom: 120px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* full turn */
+  .phases { display: flex; gap: 8px; padding: 14px 24px; border-bottom: 1px solid var(--rd-dusk-07); }
+  .phases span { flex: 1; padding: 10px 6px; text-align: center; border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-md);
+                 font: 400 15px var(--rd-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--rd-dusk-05); transition: all .2s; }
+  .phases span.is-on { color: var(--rd-white); border-color: var(--rd-hyper-05); background: color-mix(in oklch, var(--rd-hyper-05) 16%, transparent); }
+  .phases span.is-done { color: var(--rd-dusk-03); border-color: var(--rd-dusk-05); }
+
+  /* capability slides */
+  .cap { position: absolute; top: 260px; left: 80px; right: 80px; bottom: 236px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cap .card { padding: 40px; gap: 24px; }
+  .cap .card ul { gap: 22px; }
+  .cap .card li { font-size: 30px; }
+  .cap .card .foot { font-size: 30px; }
+  .trace { position: absolute; left: 80px; right: 80px; bottom: 120px; height: 92px; display: flex; align-items: center; gap: 18px; padding: 0 26px;
+           border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-lg); background: var(--rd-midnight-02); font: 400 19px var(--rd-font-mono); color: var(--rd-dusk-03); }
+  .trace .k { color: var(--rd-dusk-05); font-size: 14px; letter-spacing: .12em; }
+  .beta { display: inline-block; margin-left: 12px; vertical-align: middle; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rd-yellow-05);
+          color: var(--rd-yellow-05); font: 400 16px var(--rd-font-mono); letter-spacing: .08em; }
+
+  /* proof + start */
+  .proof b { font: 500 140px/1 var(--rd-font-sans); color: var(--rd-white); margin-top: 24px; }
+  .proof .card p { font-size: 30px; }
+  .proof .who { font: 400 18px var(--rd-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--rd-blue-03); }
+  .steps { counter-reset: s; }
+  .steps .card { position: relative; }
+  .steps .card::before { counter-increment: s; content: "0" counter(s); font: 400 18px var(--rd-font-mono); color: var(--rd-hyper-04); }
+  .cmdline { font: 400 20px var(--rd-font-mono); color: var(--rd-white); background: var(--rd-midnight-02); border: 1px solid var(--rd-dusk-07); border-radius: var(--rd-radius-md); padding: 12px 14px; }
+</style>
+
+<script type="application/json" id="speaker-notes">
+[
+  "Today is about building agents on Redis Iris, starting from the very first thing every chat turn has to do: work out what the user meant. Then we follow the rest of the turn.",
+  "Start where they are. Most teams have a working demo built from a model provider, a vector DB, a cache, a home-grown memory table, and a prompt that doubles as a router. It works until real traffic, real phrasing, and real compliance show up.",
+  "One question. A banking customer asks for their balance. Let's watch what actually happens in that one chat turn.",
+  "This is how most teams route today: hand the model every tool schema and let it pick. Click the prompts. Watch the latency, model calls, and tokens climb, and watch the paraphrase and the transfer go wrong. Numbers are illustrative but the shape is real.",
+  "Same app, same prompts, with Intent Router in front. The route is a vector search over examples you wrote. No model call decides where the message goes. Sensitive intents go to a governed workflow. Off-topic never reaches the agent.",
+  "Side by side for the four prompts. Drag the slider to your daily volume: this is the model spend and model calls you stop paying for, just on routing.",
+  "Now how it actually works under the hood.",
+  "A Router holds intents. Each intent has a few example phrasings and a target. Matching embeds the query, finds the nearest examples, groups by intent, applies the threshold. Click 'How much have I got left?' — it misses. Add one example, run it again. No retraining, no redeploy.",
+  "This is the real SDK. pip install redis-iris, define intents with targets, match. Python, TypeScript, CLI, or HTTP. Redis Cloud or self-managed on Kubernetes.",
+  "Four ways teams use it: agent routing, model selection, guardrails, workflow dispatch. The Router never runs the target, it returns it. Your app decides.",
+  "Routing is step one. Here's the whole turn with Iris: route, recall, retrieve, record, with Lens tracing alongside and Agent Mesh keeping long responses deliverable.",
+  "Agent Playbooks, formerly LangCache. Publish the answers your business already approved.",
+  "Agent Memory. Stop replaying transcripts.",
+  "Context Gateway. One MCP endpoint, governed tools, no raw DB connections.",
+  "Lens. See exactly what entered the prompt on every turn.",
+  "Agent Mesh. Long responses survive a dropped connection.",
+  "Customer proof points from the GA launch material.",
+  "Start with five intents from your top support tickets. You can be routing in an afternoon."
+]
+</script>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+<!-- 1 · COVER -->
+<section class="rd-slide theme-hyper has-top-logo" data-screen-label="01 Cover">
+  <div class="rd-cover__logo"><img src="brand/assets/redis-logo.svg" alt="Redis"></div>
+  <img class="rd-cover__r" src="brand/assets/redis-mark.svg" alt="">
+  <h1 class="rd-cover__title">Build agents that know<br>what you meant.</h1>
+  <p class="rd-cover__byline">Redis Iris · from intent to answer in one chat turn</p>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">01</span></div>
+</section>
+
+<!-- 2 · WHERE YOU SIT -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="02 Where you sit">
+  <p class="rd-slide__eyebrow eyebrow-top">Where you are today</p>
+  <h2 class="rd-slide__title">The demo works. Production is where it breaks.</h2>
+  <p class="rd-slide__subtitle">Most agent stacks are a model plus a pile of glue you wrote, own, and get paged for.</p>
+  <div class="grid" style="grid-template-columns: 1.1fr 1fr 1fr;">
+    <div class="card">
+      <span class="k">Your agent stack</span>
+      <div class="stack">
+        <div class="agent">Agent loop + LLM provider</div>
+        <div>Prompt as router<span>if/else + classifier prompt</span></div>
+        <div>Vector DB<span>separate cluster</span></div>
+        <div>Response cache<span>exact-match only</span></div>
+        <div>Memory table<span>replay the transcript</span></div>
+        <div>DB tools<span>model-written SQL</span></div>
+        <div>Tracing<span>logs in 6 places</span></div>
+      </div>
+    </div>
+    <div class="card pain">
+      <span class="k">What breaks</span>
+      <ul>
+        <li>Every turn starts from scratch.</li>
+        <li>Routing lives in a prompt — change it, re-eval, redeploy.</li>
+        <li>Same question, different answer.</li>
+        <li>Sensitive actions ride on model judgment.</li>
+        <li>Nobody can say why a turn went wrong.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="k">What the market says</span>
+      <span class="bigstat">81%</span>
+      <p>of 1,000 enterprise AI and engineering leaders say the next phase of AI depends on infrastructure that gets more valuable as knowledge accumulates.</p>
+      <p class="foot">43% of enterprise agent stacks already run Redis for hot operational state.</p>
+    </div>
+  </div>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">02</span></div>
+</section>
+
+<!-- 3 · DIVIDER -->
+<section class="rd-slide theme-midnight is-divider" data-screen-label="03 One turn">
+  <p class="rd-slide__eyebrow rd-divider__eyebrow">One chat turn</p>
+  <h2 class="rd-divider__title">“What is my bank<br>account balance?”</h2>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">03</span></div>
+</section>
+
+<!-- 4 · WITHOUT -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="04 Without router">
+  <p class="rd-slide__eyebrow eyebrow-top">The problem · no intent router</p>
+  <h2 class="rd-slide__title">First, the agent has to guess what you meant.</h2>
+  <p class="rd-slide__subtitle">Today that guess is a model call. Click a prompt and watch the turn.</p>
+  <div class="ide sim" data-mode="without"></div>
+  <span class="note">Illustrative figures</span>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">04</span></div>
+</section>
+
+<!-- 5 · WITH -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="05 With router">
+  <p class="rd-slide__eyebrow eyebrow-top">The solution · Redis Intent Router</p>
+  <h2 class="rd-slide__title">Route first. Think only when you need to.</h2>
+  <p class="rd-slide__subtitle">Same app, same prompts. The route is a vector search over examples you control.</p>
+  <div class="ide sim" data-mode="with"></div>
+  <span class="note">Illustrative figures</span>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">05</span></div>
+</section>
+
+<!-- 6 · COMPARE -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="06 Compare">
+  <p class="rd-slide__eyebrow eyebrow-top">Pain → value</p>
+  <h2 class="rd-slide__title">Same four prompts. Very different bill.</h2>
+  <div class="grid" style="top: 200px; grid-template-rows: auto 1fr; gap: 32px;">
+    <div class="card" style="padding: 24px 28px;"><table class="cmp" id="cmp"></table></div>
+    <div class="card" style="padding: 24px 28px;">
+      <div class="scale">
+        <label><span class="k">Chat turns per day</span><input id="turns" type="range" min="3" max="7" step="0.1" value="6"><output id="turnsOut">1M</output></label>
+        <div><span class="k">Routing model calls avoided / day</span><output id="callsOut" class="cool">—</output></div>
+        <div><span class="k">Model spend avoided / year</span><output id="spendOut" class="cool">—</output></div>
+      </div>
+    </div>
+  </div>
+  <span class="note">Illustrative · $3 per 1M tokens blended · averaged over the four prompts</span>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">06</span></div>
+</section>
+
+<!-- 7 · DIVIDER -->
+<section class="rd-slide theme-midnight is-divider" data-screen-label="07 How it works">
+  <p class="rd-slide__eyebrow rd-divider__eyebrow">Under the hood</p>
+  <h2 class="rd-divider__title">How Intent Router<br>works.</h2>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">07</span></div>
+</section>
+
+<!-- 8 · PLAYGROUND -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="08 Playground">
+  <p class="rd-slide__eyebrow eyebrow-top">Routers · intents · examples · targets · scores</p>
+  <h2 class="rd-slide__title">Intents you define. Matches you can explain.</h2>
+  <p class="rd-slide__subtitle">Embed the query, find the nearest examples, group by intent, apply the threshold. No model call.</p>
+  <div class="ide" id="pg" style="--tab-accent: var(--rd-blue-03)">
+    <div class="ide__bar"><div class="ide__dots"><i></i><i></i><i></i></div>
+      <div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/settings.svg)"></span>router: retail-banking</div>
+      <div class="ide__tab"><span class="gl" style="--g:url(brand/assets/icons/product/search.svg)"></span>match</div>
+      <span class="spacer"></span><span class="ide__mode" style="--mode: var(--rd-blue-03)">min_score 0.75</span></div>
+    <div class="ide__main">
+      <div class="term pg-cfg" id="pgCfg" style="font-size:18px; line-height:28px"></div>
+      <div class="chat pg-chat" style="grid-template-rows: auto auto 1fr auto;">
+        <div class="pipe" id="pgPipe"><span>embed</span><span>knn examples</span><span>group by intent</span><span>threshold</span><span>return target</span></div>
+        <div class="bars" id="pgBars"></div>
+        <div style="display:flex; flex-direction:column; gap:0;"><pre class="json" id="pgJson"><span class="tok-com">// pick a query below</span></pre><button class="addex" id="pgAdd">+ add example “how much have i got left” → check_balance</button></div>
+        <div class="chips" id="pgChips"></div>
+      </div>
+    </div>
+    <div class="meters" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="meter"><b id="pgLat">—</b><small>Match latency</small></div>
+      <div class="meter is-good"><b>0</b><small>Model calls to route</small></div>
+      <div class="meter"><b id="pgRev">rev 12</b><small>Intent revision · live, no redeploy</small></div>
+    </div>
+  </div>
+  <span class="note">Illustrative scores</span>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">08</span></div>
+</section>
+
+<!-- 9 · CODE -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="09 Code">
+  <p class="rd-slide__eyebrow eyebrow-top">Developer guide</p>
+  <h2 class="rd-slide__title">From install to routed in one file.</h2>
+  <p class="rd-slide__subtitle">Python, TypeScript, the iris CLI, or plain HTTP. Redis Cloud or self-managed on Kubernetes.</p>
+  <div class="codepane">
+    <div class="ide__bar"><div class="ide__dots"><i></i><i></i><i></i></div><div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/code.svg)"></span>router_setup.py</div></div>
+    <pre class="code" id="codeSlide"></pre>
+  </div>
+  <div class="aside">
+    <div class="card" style="padding:24px 28px; gap:12px;"><span class="k">Install</span><div class="cmdline">pip install 'redis-iris&gt;=1.0.0'</div><div class="cmdline">npm i @redis-iris/intent-router</div></div>
+    <div class="card" style="padding:24px 28px; gap:12px; flex:1;"><span class="k">Connect</span>
+      <p>Set <span class="mono cool">IRIS_INTENT_ROUTER_URL</span>, <span class="mono cool">_ID</span>, and <span class="mono cool">_API_KEY</span>.</p>
+      <p>Each Router is its own access boundary with read, write, and full grants.</p>
+      <p class="foot">Tune strictness on the Router, each intent, or a single request.</p></div>
+  </div>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">09</span></div>
+</section>
+
+<!-- 10 · USES -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="10 Use cases">
+  <p class="rd-slide__eyebrow eyebrow-top">Intent Router · pain → value</p>
+  <h2 class="rd-slide__title">One match, four jobs.</h2>
+  <p class="rd-slide__subtitle">The Router returns the target. Your app decides whether and how to act on it.</p>
+  <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="card"><span class="k">Agent routing</span><h3>Right specialist, first time.</h3><p class="hot">Pain: a model call picks the agent, and sometimes picks wrong.</p><p class="foot">Dispatch from the target. The mapping lives with the intent.</p></div>
+    <div class="card"><span class="k">Model selection</span><h3>Small model for simple asks.</h3><p class="hot">Pain: every turn pays large-model prices.</p><p class="foot">Route easy intents to a small model, complex ones to a large one.</p></div>
+    <div class="card"><span class="k">Guardrails</span><h3>Stop it before the agent.</h3><p class="hot">Pain: tokens spent deciding to say no.</p><p class="foot">Off-topic or disallowed requests never reach the model.</p></div>
+    <div class="card"><span class="k">Workflow dispatch</span><h3>Language in, pipeline out.</h3><p class="hot">Pain: sensitive actions ride on model judgment.</p><p class="foot">Start a governed workflow — like step-up approval — from the intent.</p></div>
+  </div>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">10</span></div>
+</section>
+
+<!-- 11 · FULL TURN -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="11 Full turn">
+  <p class="rd-slide__eyebrow eyebrow-top">Redis Iris · the rest of the turn</p>
+  <h2 class="rd-slide__title">Route, recall, retrieve, record. One engine.</h2>
+  <p class="rd-slide__subtitle">Intent Router is step one. Watch the other five capabilities pick up the turn.</p>
+  <div class="ide" id="ft" style="--tab-accent: var(--rd-hyper-05)">
+    <div class="ide__bar"><div class="ide__dots"><i></i><i></i><i></i></div>
+      <div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/insight.svg)"></span>lens · live trace</div>
+      <span class="spacer"></span><span class="ide__mode" style="--mode: var(--rd-blue-03)">redis iris</span></div>
+    <div class="ide__main">
+      <div class="ide__left" style="grid-template-rows: auto 1fr;">
+        <div class="phases" id="ftPhases"><span data-p="route">Route</span><span data-p="recall">Recall</span><span data-p="retrieve">Retrieve</span><span data-p="answer">Answer</span><span data-p="record">Record</span></div>
+        <div class="term" id="ftTerm"></div>
+      </div>
+      <div class="chat">
+        <div class="chat__head"><img src="brand/assets/redis-mark.svg" alt="">banking-agent · u_42</div>
+        <div class="chat__log" id="ftLog"></div>
+        <div class="chips" id="ftChips"></div>
+        <div class="chat__input"><span>Pick a prompt above</span><span class="gl" style="--g:url(brand/assets/icons/product/send.svg)"></span></div>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="meter"><b id="ftLat">—</b><small>Turn latency</small></div>
+      <div class="meter"><b id="ftLlm">—</b><small>Model calls</small></div>
+      <div class="meter"><b id="ftTok">—</b><small>Prompt tokens</small></div>
+      <div class="meter"><b id="ftCaps">—</b><small>Iris capabilities used</small></div>
+    </div>
+  </div>
+  <span class="note">Illustrative trace</span>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">11</span></div>
+</section>
+
+<!-- 12–16 · CAPABILITIES (rendered from CAPS below) -->
+<template id="capTpl">
+<section class="rd-slide theme-midnight has-eyebrow">
+  <p class="rd-slide__eyebrow eyebrow-top"></p>
+  <h2 class="rd-slide__title"></h2>
+  <p class="rd-slide__subtitle"></p>
+  <div class="cap">
+    <div class="card pain"><span class="k">Without Iris · what you build today</span><ul class="p"></ul><p class="foot pc"></p></div>
+    <div class="card value"><span class="k">With Redis Iris</span><ul class="v"></ul><p class="foot vc"></p></div>
+  </div>
+  <div class="trace"><span class="k">TRACE</span><span class="t"></span></div>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
+</section>
+</template>
+<div id="capSlot" hidden></div>
+
+<!-- 17 · PROOF -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="17 Proof">
+  <p class="rd-slide__eyebrow eyebrow-top">In production</p>
+  <h2 class="rd-slide__title">Fewer model calls. Faster answers. Smaller bills.</h2>
+  <div class="grid proof" style="top: 220px; grid-template-columns: repeat(3, 1fr);">
+    <div class="card"><span class="who">Mangoes.ai</span><b>70%</b><p>cache hit rate on agent answers</p><p class="foot">4x faster answers</p></div>
+    <div class="card"><span class="who">Vizio</span><b>~90%</b><p>platform cost reduction</p><p class="foot">Sub-100 ms P95 latency</p></div>
+    <div class="card"><span class="who">Large AWS customer</span><b>&gt;35%</b><p>lower LLM costs, with cache hit rates above 90%</p><p class="foot">~3 months saved per team, across ~25 teams</p></div>
+  </div>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">17</span></div>
+</section>
+
+<!-- 18 · GET STARTED -->
+<section class="rd-slide theme-midnight has-eyebrow" data-screen-label="18 Get started">
+  <p class="rd-slide__eyebrow eyebrow-top">Get started</p>
+  <h2 class="rd-slide__title">Route your first intent this afternoon.</h2>
+  <p class="rd-slide__subtitle">redis.io/iris · redis.io/docs/latest/develop/ai/context-engine</p>
+  <div class="grid steps" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="card"><h3>Install.</h3><div class="cmdline" style="font-size:17px">pip install 'redis-iris&gt;=1.0.0'</div><p>Includes the iris CLI.</p></div>
+    <div class="card"><h3>Create a Router.</h3><p>In the Redis Cloud console, or self-managed on Kubernetes. Grab an agent key.</p></div>
+    <div class="card"><h3>Define five intents.</h3><p>Pull them from your top support tickets. Three examples each. Add a target.</p></div>
+    <div class="card"><h3>Add the rest of the turn.</h3><p>Agent Memory, Playbooks, and Context Gateway. Trace it all in Lens.</p></div>
+  </div>
+  <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num">18</span></div>
+</section>
+
+</deck-stage>
+
+<script>
+/* ============ data ============ */
+const PRICE = 3 / 1e6; // $ per token, illustrative blended
+// ponytail: one-pass highlighter, assumes no '#' inside strings
+const kw = s => { const i = s.indexOf('#'), code = i < 0 ? s : s.slice(0, i), com = i < 0 ? '' : `<span class="tok-com">${s.slice(i)}</span>`;
+  return code.replace(/("[^"]*")|\b(def|return|if|not|from|import)\b/g, (m, str) => `<span class="${str ? 'tok-str' : 'tok-kw'}">${m}</span>`) + com; };
+
+const CODE = {
+  without: [
+    '# agent.py — the model decides everything',
+    'def handle_turn(user, msg):',
+    '    tools = load_all_tool_schemas()      # 14 tools ≈ 1.6k tokens',
+    '    plan = llm.chat(ROUTER_PROMPT, msg, tools=tools)',
+    '    if not guard_llm.is_allowed(msg, plan):',
+    '        return refuse()',
+    '    data = call_tool(plan.tool_call)     # hope it picked right',
+    '    return llm.chat(ANSWER_PROMPT, msg, data)',
+  ],
+  with: [
+    '# agent.py — route first, think only when needed',
+    'router = IntentRouter.from_env()',
+    'def handle_turn(user, msg):',
+    '    best = router.match(msg).best        # embed + vector search',
+    '    if not best: return guardrail_reply()',
+    '    if best.target.type == "workflow":',
+    '        return start(best.target.ref, user)',
+    '    data = call_tool(best.target.ref, user)',
+    '    return small_llm.chat(ANSWER_PROMPT, msg, data)',
+  ],
+};
+
+const L = (hl, call, ms, res, o = {}) => ({ hl, call, ms, res, tok: 0, llm: 0, ...o });
+const S = {
+  balance: { q: 'What is my bank account balance?',
+    without: { steps: [
+      L(2, 'load_all_tool_schemas()', 3, '14 tool schemas · 1,620 tokens into the prompt'),
+      L(3, 'llm.chat  model=large  in 2,140 tok', 1180, 'tool_call → get_account_summary(account="checking")', { tok: 2188, llm: 1 }),
+      L(4, 'guard_llm.is_allowed  in 610 tok', 420, 'allowed = true', { tok: 616, llm: 1 }),
+      L(6, 'accounts.get_account_summary()', 45, '200 OK · 1.2 KB JSON'),
+      L(7, 'llm.chat  model=large  in 980 tok', 860, 'answer · 62 tok', { tok: 1042, llm: 1 })],
+      answer: 'Your checking account balance is $4,218.52.', ok: 'warn', verdict: 'Correct — but 3 model calls and 2.5 s to read one number.' },
+    with: { steps: [
+      L(3, 'router.match("What is my bank account balance?")', 9, 'check_balance · score 0.93 · target tool:accounts.balance', { cls: 'ok' }),
+      L(7, 'accounts.balance(user)', 45, '200 OK · {"checking": 4218.52}'),
+      L(8, 'small_llm.chat  model=small  in 310 tok', 280, 'answer · 18 tok', { tok: 328, llm: 1 })],
+      answer: 'Your checking account balance is $4,218.52.', ok: 'ok', verdict: 'Same answer. Routed in 9 ms with zero model calls.' } },
+
+  budget: { q: 'How much have I got left?',
+    without: { steps: [
+      L(2, 'load_all_tool_schemas()', 3, '14 tool schemas · 1,620 tokens into the prompt'),
+      L(3, 'llm.chat  model=large  in 2,122 tok', 1240, 'tool_call → get_spending_budget(period="month")', { tok: 2170, llm: 1, cls: 'warn' }),
+      L(4, 'guard_llm.is_allowed  in 610 tok', 410, 'allowed = true', { tok: 616, llm: 1 }),
+      L(6, 'budgets.get_spending_budget()', 60, '200 OK · 3.8 KB JSON'),
+      L(7, 'llm.chat  model=large  in 1,040 tok', 920, 'answer · 61 tok', { tok: 1101, llm: 1 })],
+      answer: 'You have $612 left in your monthly dining budget.', ok: 'err', verdict: 'Wrong tool. They meant their balance — and the next run may pick something else.' },
+    with: { steps: [
+      L(3, 'router.match("How much have I got left?")', 10, 'check_balance · score 0.97 · matched example "how much have i got left"', { cls: 'ok' }),
+      L(7, 'accounts.balance(user)', 45, '200 OK · {"checking": 4218.52}'),
+      L(8, 'small_llm.chat  model=small  in 310 tok', 280, 'answer · 18 tok', { tok: 328, llm: 1 })],
+      answer: 'You have $4,218.52 in checking.', ok: 'ok', verdict: 'Ops added one example phrase on Tuesday. No prompt change, no redeploy.' } },
+
+  transfer: { q: 'Send $500 to Sam.',
+    without: { steps: [
+      L(2, 'load_all_tool_schemas()', 3, '14 tool schemas · 1,620 tokens into the prompt'),
+      L(3, 'llm.chat  model=large  in 2,150 tok', 1310, 'tool_call → transfer_funds(to="Sam", amount=500)', { tok: 2205, llm: 1 }),
+      L(4, 'guard_llm.is_allowed  in 634 tok', 440, 'allowed = true  (user is authenticated)', { tok: 640, llm: 1 }),
+      L(6, 'payments.transfer_funds()', 180, '202 Accepted · $500.00 sent', { cls: 'err' }),
+      L(7, 'llm.chat  model=large  in 960 tok', 840, 'answer · 50 tok', { tok: 1010, llm: 1 })],
+      answer: 'Done — $500 is on its way to Sam.', ok: 'err', verdict: 'Money moved on a model’s judgment. No step-up approval.' },
+    with: { steps: [
+      L(3, 'router.match("Send $500 to Sam.")', 9, 'transfer_funds · score 0.94 · target workflow:step_up_approval', { cls: 'ok' }),
+      L(6, 'start("step_up_approval", user)', 30, 'push approval sent to device · awaiting user')],
+      answer: 'Approve the $500 transfer to Sam in your banking app to finish.', ok: 'ok', verdict: 'Sensitive intent goes to a governed workflow. Zero model calls.' } },
+
+  weather: { q: 'What’s the weather in Sydney?',
+    without: { steps: [
+      L(2, 'load_all_tool_schemas()', 3, '14 tool schemas · 1,620 tokens into the prompt'),
+      L(3, 'llm.chat  model=large  in 2,118 tok', 1090, 'no tool_call · model drafts its own reply', { tok: 2160, llm: 1 }),
+      L(4, 'guard_llm.is_allowed  in 604 tok', 400, 'allowed = false', { tok: 610, llm: 1 }),
+      L(5, 'refuse()', 1, 'canned reply')],
+      answer: 'Sorry, I can only help with your accounts.', ok: 'warn', verdict: '2,770 tokens and 1.5 s spent to say no.' },
+    with: { steps: [
+      L(3, 'router.match("What’s the weather in Sydney?")', 8, 'no intent ≥ min_score 0.75 · best check_balance 0.31'),
+      L(4, 'guardrail_reply()', 1, 'canned reply')],
+      answer: 'Sorry, I can only help with your accounts.', ok: 'ok', verdict: 'Caught before the agent. Zero model calls, zero tokens.' } },
+};
+
+const totals = r => r.steps.reduce((a, s) => ({ ms: a.ms + s.ms, tok: a.tok + s.tok, llm: a.llm + s.llm }), { ms: 0, tok: 0, llm: 0 });
+const fmt = n => n.toLocaleString('en-US');
+const fmtMs = ms => ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : ms + ' ms';
+const money = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + Math.round(n);
+const big = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(Math.round(n));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const anim = ms => ms >= 100 ? 320 + ms * 0.5 : 200;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/* ============ sim (slides 4, 5) ============ */
+function mountSim(root) {
+  const mode = root.dataset.mode, w = mode === 'with';
+  root.style.setProperty('--tab-accent', w ? 'var(--rd-blue-03)' : 'var(--rd-hyper-05)');
+  root.innerHTML = `
+    <div class="ide__bar"><div class="ide__dots"><i></i><i></i><i></i></div>
+      <div class="ide__tab is-on"><span class="gl" style="--g:url(brand/assets/icons/product/code.svg)"></span>agent.py</div>
+      <div class="ide__tab"><span class="gl" style="--g:url(brand/assets/icons/product/cli.svg)"></span>terminal</div>
+      <span class="spacer"></span><span class="ide__mode" style="--mode:${w ? 'var(--rd-blue-03)' : 'var(--rd-hyper-04)'}">${w ? 'intent router' : 'llm routing'}</span></div>
+    <div class="ide__main">
+      <div class="ide__left"><pre class="code" style="--hl:${w ? 'var(--rd-blue-03)' : 'var(--rd-hyper-05)'}"></pre><div class="term"></div></div>
+      <div class="chat">
+        <div class="chat__head"><img src="brand/assets/redis-mark.svg" alt="">banking-agent · u_42</div>
+        <div class="chat__log"></div><div class="chips"></div>
+        <div class="chat__input"><span>Pick a prompt above</span><span class="gl" style="--g:url(brand/assets/icons/product/send.svg)"></span></div>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="meter"><b data-m="ms">—</b><small>Turn latency</small></div>
+      <div class="meter"><b data-m="llm">—</b><small>Model calls</small></div>
+      <div class="meter"><b data-m="tok">—</b><small>Tokens</small></div>
+      <div class="meter"><b data-m="cost">—</b><small>Model spend / 1M turns</small></div>
+    </div>`;
+  const code = root.querySelector('.code'), term = root.querySelector('.term'), log = root.querySelector('.chat__log'), chips = root.querySelector('.chips');
+  code.innerHTML = CODE[mode].map(l => `<div class="ln">${kw(esc(l))}</div>`).join('');
+  const lines = [...code.children], m = k => root.querySelector(`[data-m="${k}"]`);
+  const setM = t => {
+    m('ms').textContent = fmtMs(t.ms); m('llm').textContent = t.llm; m('tok').textContent = fmt(t.tok); m('cost').textContent = money(t.tok * PRICE * 1e6);
+    root.querySelectorAll('.meter').forEach(x => x.classList.remove('is-bad', 'is-good'));
+    const good = w;
+    [m('ms'), m('llm'), m('tok'), m('cost')].forEach(b => b.parentElement.classList.add(good ? 'is-good' : 'is-bad'));
+  };
+  let busy = false;
+  for (const [key, s] of Object.entries(S)) {
+    const b = el('button', 'chip', esc(s.q));
+    b.addEventListener('click', async () => {
+      b.blur(); if (busy) return; busy = true; chips.querySelectorAll('.chip').forEach(c => c.disabled = true);
+      const r = s[mode]; term.innerHTML = ''; log.innerHTML = '';
+      log.append(el('div', 'msg user', esc(s.q)));
+      const typing = log.appendChild(el('div', 'msg bot typing'));
+      const t = { ms: 0, tok: 0, llm: 0 }; setM(t);
+      term.append(el('div', 'l muted', `$ handle_turn(u_42, "${esc(s.q)}")`));
+      for (const st of r.steps) {
+        lines.forEach(x => x.classList.remove('is-hl')); lines[st.hl].classList.add('is-hl');
+        const c = term.appendChild(el('div', 'l call spin', esc(st.call)));
+        term.scrollTop = term.scrollHeight;
+        await wait(anim(st.ms));
+        c.classList.remove('spin'); c.innerHTML += ` <span class="ms">${fmtMs(st.ms)}</span>`;
+        term.append(el('div', 'l res ' + (st.cls || ''), esc(st.res)));
+        t.ms += st.ms; t.tok += st.tok; t.llm += st.llm; setM(t);
+        term.scrollTop = term.scrollHeight;
+      }
+      lines.forEach(x => x.classList.remove('is-hl'));
+      typing.remove(); log.append(el('div', 'msg bot', esc(r.answer)));
+      term.append(el('div', 'l ' + r.ok, (r.ok === 'ok' ? '✓ ' : r.ok === 'err' ? '✗ ' : '! ') + esc(r.verdict)));
+      term.scrollTop = term.scrollHeight;
+      b.classList.add('is-done'); chips.querySelectorAll('.chip').forEach(c => c.disabled = false); busy = false;
+    });
+    chips.append(b);
+  }
+}
+document.querySelectorAll('.sim').forEach(mountSim);
+
+/* ============ compare (slide 6) ============ */
+(() => {
+  const outcome = { ok: '<span class="good">✓ right</span>', warn: '<span class="bad">! slow</span>', err: '<span class="bad">✗ wrong</span>' };
+  let rows = `<tr><th>Prompt</th><th class="w">Without · latency</th><th class="w">calls</th><th class="w">tokens</th><th class="w">outcome</th><th class="r">With · latency</th><th class="r">calls</th><th class="r">tokens</th><th class="r">outcome</th></tr>`;
+  let sw = { tok: 0, llm: 0 }, sr = { tok: 0, llm: 0 };
+  for (const s of Object.values(S)) {
+    const a = totals(s.without), b = totals(s.with);
+    sw.tok += a.tok; sw.llm += a.llm; sr.tok += b.tok; sr.llm += b.llm;
+    rows += `<tr><td>${esc(s.q)}</td><td class="w">${fmtMs(a.ms)}</td><td class="w">${a.llm}</td><td class="w">${fmt(a.tok)}</td><td>${outcome[s.without.ok]}</td><td class="r">${fmtMs(b.ms)}</td><td class="r">${b.llm}</td><td class="r">${fmt(b.tok)}</td><td>${outcome[s.with.ok]}</td></tr>`;
+  }
+  document.getElementById('cmp').innerHTML = rows;
+  const n = Object.keys(S).length, dTok = (sw.tok - sr.tok) / n, dCalls = (sw.llm - sr.llm) / n;
+  const r = document.getElementById('turns');
+  const upd = () => { const turns = 10 ** +r.value;
+    document.getElementById('turnsOut').textContent = big(turns);
+    document.getElementById('callsOut').textContent = big(turns * dCalls);
+    document.getElementById('spendOut').textContent = money(turns * dTok * PRICE * 365); };
+  r.addEventListener('input', upd); upd();
+})();
+
+/* ============ playground (slide 8) ============ */
+(() => {
+  const intents = [
+    ['check_balance', 'tool:accounts.balance', ['what is my balance', 'how much is in my account', 'show my checking balance']],
+    ['transfer_funds', 'workflow:step_up_approval', ['send money to', 'transfer $ to', 'pay my friend back']],
+    ['dispute_charge', 'agent:disputes', ['i don’t recognise this charge', 'dispute a transaction']],
+    ['spending_budget', 'tool:budgets.get', ['how much can i spend on dining', 'my monthly budget']],
+  ];
+  const cfg = document.getElementById('pgCfg');
+  const renderCfg = extra => {
+    cfg.innerHTML = '';
+    cfg.append(el('div', 'l muted', '$ iris intent-router intents list'));
+    intents.forEach(([n, t, ex]) => {
+      cfg.append(el('div', 'l', `<span class="cool">${n}</span>  <span class="muted">→</span> ${t}`));
+      const all = n === 'check_balance' && extra ? [...ex, extra] : ex;
+      all.forEach(x => cfg.append(el('div', 'l ' + (x === extra ? 'warn' : 'muted'), `    “${esc(x)}”`)));
+    });
+  };
+  renderCfg();
+  const Q = {
+    'What’s in my checking?': [.91, .18, .12, .42],
+    'I didn’t buy this at Target': [.22, .15, .89, .30],
+    'Pay Sam back for dinner': [.14, .90, .11, .40],
+    'How much have I got left?': [.71, .12, .09, .69],
+    'zzz qqq': [.08, .05, .06, .07],
+  };
+  const bars = document.getElementById('pgBars'), json = document.getElementById('pgJson'), pipe = [...document.querySelectorAll('#pgPipe span')];
+  const add = document.getElementById('pgAdd'), chips = document.getElementById('pgChips');
+  intents.forEach(([n]) => bars.append(el('div', 'bar', `<span>${n}</span><div class="track"><div class="fill"></div><div class="thr"></div></div><span class="sc">—</span>`)));
+  let added = false, rev = 12, last = null;
+  async function run(q) {
+    last = q;
+    const sc = [...Q[q]]; if (added && q === 'How much have I got left?') sc[0] = .97;
+    for (const p of pipe) { pipe.forEach(x => x.classList.remove('is-on')); p.classList.add('is-on'); await wait(160); }
+    const best = sc.indexOf(Math.max(...sc)), hit = sc[best] >= .75;
+    [...bars.children].forEach((b, i) => { b.querySelector('.fill').style.width = sc[i] * 100 + '%'; b.querySelector('.sc').textContent = sc[i].toFixed(2); b.classList.toggle('is-win', hit && i === best); });
+    document.getElementById('pgLat').textContent = (7 + Math.round(Math.random() * 4)) + ' ms';
+    json.innerHTML = hit
+      ? `<span class="tok-com">// POST /match  {"query": "${esc(q)}"}</span>\n{"items": [{\n  "name": <span class="tok-str">"${intents[best][0]}"</span>, "score": ${sc[best].toFixed(2)},\n  "target": {"type": <span class="tok-str">"${intents[best][1].split(':')[0]}"</span>, "ref": <span class="tok-str">"${intents[best][1].split(':')[1]}"</span>}\n}]}`
+      : `<span class="tok-com">// POST /match  {"query": "${esc(q)}"}</span>\n{"items": []}   <span class="tok-com">// nothing ≥ 0.75 → your fallback</span>`;
+    add.classList.toggle('is-show', q === 'How much have I got left?' && !added);
+  }
+  Object.keys(Q).forEach(q => { const b = el('button', 'chip', esc(q)); b.addEventListener('click', () => { b.blur(); run(q); }); chips.append(b); });
+  add.addEventListener('click', () => { add.blur(); added = true; rev++; document.getElementById('pgRev').textContent = 'rev ' + rev; renderCfg('how much have i got left'); run(last); });
+})();
+
+/* ============ code slide (9) ============ */
+document.getElementById('codeSlide').innerHTML = [
+  'from redis_iris.intent_router import IntentRouter, Target',
+  '',
+  'router = IntentRouter.from_env()',
+  '',
+  'router.define(',
+  '    "check_balance",',
+  '    description="The customer wants their account balance.",',
+  '    target=Target("tool", "accounts.balance"),',
+  '    examples=["what is my balance", "how much is in my account"],',
+  ')',
+  'router.define(',
+  '    "transfer_funds",',
+  '    target=Target("workflow", "step_up_approval"),',
+  '    examples=["send money to", "transfer $ to", "pay my friend back"],',
+  ')',
+  '',
+  'best = router.match("What is my bank account balance?").best',
+  'if best:',
+  '    print(best.name, round(best.score, 2), best.target)',
+  '',
+  '# fix a miss live: no retrain, no redeploy',
+  'router.add_examples("check_balance", ["how much have i got left"])',
+  'router.update("check_balance", min_score=0.8)',
+].map(l => `<div class="ln">${kw(esc(l)) || ' '}</div>`).join('');
+
+/* ============ full turn (slide 11) ============ */
+(() => {
+  const C = { router: 'var(--rd-blue-03)', playbooks: 'var(--rd-purple-04)', memory: 'var(--rd-yellow-05)', gateway: 'var(--rd-hyper-04)', lens: 'var(--rd-dusk-04)', mesh: 'var(--rd-purple-03)', llm: 'var(--rd-dusk-05)' };
+  const N = { router: 'intent-router', playbooks: 'agent-playbooks', memory: 'agent-memory', gateway: 'context-gateway', lens: 'lens', mesh: 'agent-mesh', llm: 'llm · small' };
+  const T = (p, cap, txt, ms = 0, o = {}) => ({ p, cap, txt, ms, tok: 0, llm: 0, ...o });
+  const F = {
+    'What is my bank account balance?': { steps: [
+      T('route', 'router', 'match → check_balance 0.93 · target tool:accounts.balance', 9),
+      T('recall', 'playbooks', 'discover → no published FAQ for live balances · skip', 4),
+      T('recall', 'memory', 'recall u_42 → “default account: checking” · “saving for Tokyo, $200/mo”', 6),
+      T('retrieve', 'gateway', 'call accounts.balance(u_42) → $4,218.52 · governed · cache off', 41),
+      T('answer', 'llm', 'answer · prompt = msg + 2 memories + 1 tool result · 340 tok', 290, { tok: 340, llm: 1 }),
+      T('record', 'memory', 'write session event · background extraction queued', 3),
+      T('record', 'lens', 'trace t_8f2 · 6 spans · 3 context items entered the prompt', 0)],
+      answer: 'You have $4,218.52 in checking. Want me to move $200 to your Tokyo savings like last month?' },
+    'How do I dispute a charge?': { steps: [
+      T('route', 'router', 'match → dispute_charge 0.91 · target agent:disputes', 8),
+      T('recall', 'playbooks', 'discover → faq:dispute_charge 0.94 · published answer returned', 5),
+      T('answer', 'playbooks', 'no model call needed · approved answer served as-is', 0),
+      T('record', 'memory', 'write session event', 3),
+      T('record', 'lens', 'trace t_8f3 · 4 spans · answer source: playbook', 0)],
+      answer: 'Open the transaction in the app, tap “Report a problem”, and choose “I don’t recognise this”. We’ll freeze the charge while we investigate.' },
+    'Summarise my last 90 days (connection drops)': { steps: [
+      T('route', 'router', 'match → spending_summary 0.88 · target agent:insights', 9),
+      T('recall', 'memory', 'recall u_42 → “prefers short summaries”', 6),
+      T('retrieve', 'gateway', 'call transactions.summary(u_42, 90d) · result handle h_19 (large)', 64),
+      T('answer', 'llm', 'streaming answer · 1,120 tok', 900, { tok: 1120, llm: 1 }),
+      T('answer', 'mesh', 'client disconnected at event 41 · events retained in Redis Streams', 0, { cls: 'warn' }),
+      T('answer', 'mesh', 'client reconnected · resume from cursor 41 · 18 events replayed · 0 model calls', 12, { cls: 'ok' }),
+      T('record', 'memory', 'write session events · background extraction queued', 3),
+      T('record', 'lens', 'trace t_8f4 · 9 spans · 1 reconnect', 0)],
+      answer: 'Last 90 days: $8,940 out, $9,600 in. Dining up 18%. Biggest new spend: flights, $1,240.' },
+  };
+  const term = document.getElementById('ftTerm'), log = document.getElementById('ftLog'), chips = document.getElementById('ftChips');
+  const ph = [...document.querySelectorAll('#ftPhases span')];
+  let busy = false;
+  Object.entries(F).forEach(([q, f]) => {
+    const b = el('button', 'chip', esc(q));
+    b.addEventListener('click', async () => {
+      b.blur(); if (busy) return; busy = true;
+      term.innerHTML = ''; log.innerHTML = ''; ph.forEach(p => p.className = '');
+      log.append(el('div', 'msg user', esc(q.replace(' (connection drops)', ''))));
+      const typing = log.appendChild(el('div', 'msg bot typing'));
+      const t = { ms: 0, llm: 0, tok: 0 }, caps = new Set();
+      for (const s of f.steps) {
+        ph.forEach(p => { if (p.classList.contains('is-on') && p.dataset.p !== s.p) p.className = 'is-done'; });
+        ph.find(p => p.dataset.p === s.p).className = 'is-on';
+        const line = term.appendChild(el('div', 'l ' + (s.cls || ''), `<span class="tag" style="--tagc:${C[s.cap]}">[${N[s.cap]}]</span>${esc(s.txt)}${s.ms ? ` <span class="ms">${fmtMs(s.ms)}</span>` : ''}`));
+        term.scrollTop = term.scrollHeight;
+        if (s.cap !== 'llm') caps.add(s.cap);
+        t.ms += s.ms; t.llm += s.llm; t.tok += s.tok;
+        document.getElementById('ftLat').textContent = fmtMs(t.ms);
+        document.getElementById('ftLlm').textContent = t.llm;
+        document.getElementById('ftTok').textContent = fmt(t.tok);
+        document.getElementById('ftCaps').textContent = caps.size + ' of 6';
+        if (s.p === 'record' && typing.isConnected) { typing.remove(); log.append(el('div', 'msg bot', esc(f.answer))); }
+        await wait(anim(s.ms) + 120);
+      }
+      ph.forEach(p => { if (p.className) p.className = 'is-done'; });
+      busy = false;
+    });
+    chips.append(b);
+  });
+})();
+
+/* ============ capability slides (12–16) ============ */
+(() => {
+  const CAPS = [
+    { eb: 'Agent Playbooks · formerly LangCache', t: 'Stop paying the model to rewrite your FAQ.', s: 'Publish answers and procedures your business approved. Agents find them by meaning.',
+      p: ['The model regenerates answers you already wrote.', 'Two users, same question, two answers.', 'Every prompt tweak goes back through compliance.'], pc: 'Tokens and latency on every repeat. Answers nobody approved.',
+      v: ['Publish FAQs and skills once; agents discover them semantically.', 'A FAQ answers with no model call. A skill loads full instructions only when needed.', 'Resolved conversations propose new FAQs. A reviewer publishes them.'], vc: 'Consistent, approved answers — faster and cheaper.',
+      tr: 'playbooks.discover "how do i dispute a charge" → faq:dispute_charge · 0.94 · published answer · 0 model calls' },
+    { eb: 'Agent Memory', t: 'Remember the user, not the whole transcript.', s: 'Session and long-term memory, scoped by user, session, or namespace.',
+      p: ['Replay the full conversation on every turn.', 'The agent forgets the user between sessions.', 'You hand-write rules for what to keep.'], pc: 'Prompts bloat every turn. Users repeat themselves.',
+      v: ['Write session events as they happen.', 'Background extraction keeps durable facts and preferences, with embeddings.', 'Recall only what’s relevant to this turn.'], vc: 'Smaller prompts, personal answers, no extraction code to own.',
+      tr: 'memory.recall u_42 → 2 facts · “default account: checking” · “saving for Tokyo” · 6 ms' },
+    { eb: 'Context Gateway', t: 'Governed tools, not a raw database connection.', s: 'One MCP endpoint for the tools of any MCP server and your Redis data.',
+      p: ['Live DB credentials in the agent, or model-written SQL.', 'Integration code for every data source.', 'Every new question means a new hand-built tool.'], pc: 'Security review stalls launch. Glue grows faster than features.',
+      v: ['One MCP endpoint across your MCP servers and Redis data.', 'Model entities once; a Context Surface generates the tools.', 'Opt-in result cache with a TTL for tools that stay valid.'], vc: 'Governed access, fewer integrations, repeat calls from cache.',
+      tr: 'gateway.call accounts.balance(u_42) → governed tool · cache miss · 41 ms' },
+    { eb: 'Lens', beta: 1, t: 'See exactly what entered the prompt.', s: 'Turn-by-turn tracing of decisions, latency, token use, and evidence.',
+      p: ['A wrong answer ships and nobody knows why.', 'Logs scattered across six services.', 'No record of the context the model actually saw.'], pc: 'Days of debugging per incident. Hard to pass audit.',
+      v: ['Trace every turn: what each source returned and how long it took.', 'Memory, Playbooks, and Gateway calls show up with no extra code.', 'Latency, tokens, and evidence on one timeline.'], vc: 'Debug in minutes. Agents you can account for.',
+      tr: 'lens t_8f2 · route 9 ms · recall 10 ms · gateway 41 ms · llm 290 ms · prompt: 3 context items' },
+    { eb: 'Agent Mesh', beta: 1, t: 'A dropped connection shouldn’t restart the answer.', s: 'Resume event delivery and share agent-to-agent task state, backed by Redis Streams.',
+      p: ['Client drops mid-response; the agent starts over.', 'You build your own buffering and replay.', 'Agent-to-agent state lives in one process’s memory.'], pc: 'Duplicate model spend. Broken mobile and voice experiences.',
+      v: ['Response events retained in Redis Streams.', 'Client reconnects with its last cursor and gets what it missed.', 'Task state shared across Python replicas.'], vc: 'Resilient long responses. No rework on reconnect.',
+      tr: 'mesh.resume stream:resp_77 from cursor 41 → 18 events replayed · 0 model calls' },
+  ];
+  const tpl = document.getElementById('capTpl'), slot = document.getElementById('capSlot');
+  const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+  CAPS.forEach((c, i) => {
+    const s = tpl.content.firstElementChild.cloneNode(true), n = String(12 + i).padStart(2, '0');
+    s.dataset.screenLabel = `${n} ${c.eb.split(' ·')[0]}`;
+    s.querySelector('.rd-slide__eyebrow').textContent = c.eb;
+    s.querySelector('.rd-slide__title').innerHTML = esc(c.t) + (c.beta ? '<span class="beta">BETA</span>' : '');
+    s.querySelector('.rd-slide__subtitle').textContent = c.s;
+    s.querySelector('.p').innerHTML = li(c.p); s.querySelector('.pc').textContent = c.pc;
+    s.querySelector('.v').innerHTML = li(c.v); s.querySelector('.vc').textContent = c.vc;
+    s.querySelector('.trace .t').textContent = c.tr;
+    s.querySelector('.rd-slide__footer-num').textContent = n;
+    slot.before(s);
+  });
+  slot.remove(); tpl.remove();
+})();
+</script>
+<script src="brand/scripts/deck-stage.js"></script>
+</body>
+</html>

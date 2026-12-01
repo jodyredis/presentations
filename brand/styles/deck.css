@@ -1,0 +1,3212 @@
+/* =========================================================
+   Redis Presentation Template — Slide System
+   Source of truth for all 19 slide types.
+   1920×1080 canvas, 16:9. Sizes match spec.
+   ========================================================= */
+
+/* ---------- Fonts ----------
+   TT Trailers @font-face lives in styles/fonts.css (single source of
+   truth). Import it here so the deck — which links deck.css directly —
+   still gets the display face without re-declaring @font-face. */
+@import url("fonts.css");
+
+/* ---------- Deck canvas ---------- */
+.rd-slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: var(--rd-font-sans);
+  letter-spacing: -0.01em;
+  font-weight: 400;
+  color: var(--rd-midnight-base);
+  background: var(--rd-white);
+  -webkit-font-smoothing: antialiased;
+}
+/* Cap UA-default bold (h1–h6, strong, b) so Space Grotesk never exceeds Medium.
+   TT Trailers display + Space Mono badges set their own weight and are unaffected. */
+.rd-slide h1, .rd-slide h2, .rd-slide h3, .rd-slide h4, .rd-slide h5, .rd-slide h6,
+.rd-slide strong, .rd-slide b { font-weight: 500; }
+
+/* Theme classes — control bg + foreground */
+.rd-slide.theme-light    { background: #FFFFFF; color: var(--rd-midnight-base); }
+.rd-slide.theme-midnight { background: #091A23; color: #FFFFFF; }
+.rd-slide.theme-hyper    { background: #FF4438; color: #FFFFFF; }
+
+/* ---------- Standard frame: title + content + footer ---------- */
+.rd-slide__title {
+  position: absolute;
+  top: 80px;
+  left: 80px;
+  right: 80px;
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 52px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: inherit;
+}
+.rd-slide__subtitle {
+  position: absolute;
+  top: 154px;
+  left: 80px;
+  right: 80px;
+  font-family: var(--rd-font-sans);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: inherit;
+  opacity: 0.86;
+}
+
+/* Content area */
+.rd-slide__body {
+  position: absolute;
+  top: 240px;
+  left: 80px;
+  right: 80px;
+  bottom: 140px;
+}
+
+/* ---------- Footer (mandatory every slide) ---------- */
+.rd-slide__footer {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  bottom: 26px;
+  height: 43px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--rd-font-sans);
+  font-size: 12px;
+  color: var(--rd-midnight-base);
+  z-index: 2;
+}
+.theme-midnight .rd-slide__footer { color: #FFFFFF; }
+.theme-hyper    .rd-slide__footer { color: #FFFFFF; }
+.theme-light    .rd-slide__footer { color: #B9C2C6; }
+
+.rd-slide__footer-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+}
+.rd-slide__footer img {
+  height: 22px;
+  width: auto;
+  position: relative;
+  top: 4px;
+}
+.theme-midnight .rd-slide__footer img,
+.theme-hyper    .rd-slide__footer img { filter: brightness(0) invert(1); }
+/* On white slides, render the footer wordmark in Hyper Red via a mask. */
+.theme-light .rd-slide__footer img { visibility: hidden; }
+.theme-light .rd-slide__footer-left { position: relative; }
+.theme-light .rd-slide__footer-left::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 70px;
+  height: 22px;
+  background-color: var(--rd-hyper-05);
+  -webkit-mask: url("../assets/redis-logo.svg") no-repeat left center / contain;
+          mask: url("../assets/redis-logo.svg") no-repeat left center / contain;
+  pointer-events: none;
+}
+/* Split slides handle their own logo treatment */
+.theme-light.is-split .rd-slide__footer-left::before { display: none; }
+.theme-light.is-split .rd-slide__footer img { visibility: visible; }
+
+/* Cover slides (1–3): no footer wordmark — copyright sits at the left margin,
+   page number stays right. Keep the <img> as a zero-width, hidden flex item so
+   it still contributes the 22px baseline — that keeps the page number on the
+   exact same baseline as every other slide (no vertical jump). */
+.has-top-logo .rd-slide__footer img { visibility: hidden; width: 0; min-width: 0; }
+.theme-light.has-top-logo .rd-slide__footer-left::before { display: none; }
+.has-top-logo .rd-slide__footer-left { gap: 0; }
+.rd-slide__footer-num {
+  font-family: var(--rd-font-sans);
+  font-size: 12px;
+}
+
+/* Cover slides show the footer logo too, so the footer (logo + copyright +
+   page number) stays aligned with dividers and content slides. */
+
+/* ---------- Eyebrow ----------
+   "● DIVIDER SUBTITLE" style label.
+   Dot color is independent of text color via --eyebrow-dot CSS var. */
+.rd-slide__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--rd-font-mono);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+  z-index: 1;
+  position: relative;
+  --eyebrow-dot: currentColor;
+}
+.rd-slide__eyebrow::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--eyebrow-dot);
+  flex-shrink: 0;
+}
+
+/* On Midnight / Hyper / Dusk surfaces: white text + Yellow dot */
+.theme-midnight .rd-slide__eyebrow,
+.theme-hyper    .rd-slide__eyebrow,
+.rd-split__left .rd-slide__eyebrow {
+  color: #FFFFFF;
+  --eyebrow-dot: #DCFF1E;
+}
+
+/* ============================================================
+   SLIDE TYPE 1, 2, 3 — COVERS
+   ============================================================ */
+.rd-cover {
+  display: block;
+}
+.rd-cover__logo {
+  position: absolute;
+  top: 80px;
+  left: 80px;
+}
+.rd-cover__logo img { height: 97px; }
+.theme-hyper    .rd-cover__logo img,
+.theme-midnight .rd-cover__logo img { filter: brightness(0) invert(1); }
+
+.rd-cover__title {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 96px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.rd-cover__byline {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  bottom: 120px;
+  font-family: var(--rd-font-sans);
+  font-size: 28px;
+  line-height: 1.4;
+  margin: 0;
+  opacity: 0.86;
+}
+
+/* Decorative R lettermark — uses CSS mask so we can tint it per-theme.
+   The <img class="rd-cover__r"> tag stays in HTML for accessibility;
+   we hide the actual image bits and re-paint via mask + background. */
+.rd-cover__r {
+  position: absolute;
+  right: -180px;
+  bottom: -160px;
+  top: auto;
+  transform: none;
+  width: 1200px;
+  height: 1100px;
+  pointer-events: none;
+  /* hide the raster/img content, then paint a colored layer through the mask */
+  background-color: var(--rd-midnight-base);
+  -webkit-mask: url("../assets/redis-mark.svg") no-repeat center / contain;
+          mask: url("../assets/redis-mark.svg") no-repeat center / contain;
+  /* neutralize the underlying <img> pixels */
+  color: transparent;
+  font-size: 0;
+  border: 0;
+  outline: 0;
+  object-fit: contain;
+}
+/* Hide the img's raw pixels — the mask will paint the silhouette. */
+img.rd-cover__r { content: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>"); }
+
+.theme-hyper .rd-cover__r    { background-color: #F54136; }   /* tone-on-tone red — exact brand spec */
+.theme-midnight .rd-cover__r { background-color: #0D2530; }   /* a touch lighter than Midnight */
+.theme-light .rd-cover__r    { background-color: #EFEFEF; }   /* very subtle on white */
+
+/* ============================================================
+   SLIDE TYPE 4, 5, 6 — DIVIDERS
+   ============================================================ */
+.rd-divider__eyebrow {
+  position: absolute;
+  top: 80px;
+  left: 80px;
+}
+.rd-divider__title {
+  position: absolute;
+  top: 200px;
+  left: 80px;
+  right: 80px;
+  font-family: var(--rd-font-sans);
+  font-weight: 400;
+  font-size: 80px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0;
+  max-width: 1500px;
+  z-index: 1;
+}
+
+/* TT Trailers background texture */
+.rd-tt-texture {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 360px;
+  bottom: 140px;        /* never push into footer area */
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+  overflow: hidden;     /* constrain stray glyphs */
+  z-index: 0;
+  font-family: "TT Trailers", "Space Grotesk", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  font-size: 440px;
+}
+.rd-tt-texture > span {
+  display: block;
+  white-space: nowrap;
+  margin: 0;
+  padding-left: 60px;
+}
+.theme-hyper    .rd-tt-texture > span { color: #D02B1E; }   /* Hyper 08 Rich */
+.theme-midnight .rd-tt-texture > span { color: #0D212C; }   /* Dusk 09 */
+.theme-light    .rd-tt-texture > span { color: #B9C2C6; opacity: 0.55; }
+
+/* Allow page-level toggle */
+.rd-slide.no-texture .rd-tt-texture { display: none; }
+
+/* Section-divider IMAGE texture backgrounds (slides 4/5/6, toggleable) */
+.rd-slide.is-divider.tex-on {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.theme-hyper.is-divider.tex-on    { background-image: url("../assets/textures/texture-hyper.png"); }
+.theme-light.is-divider.tex-on    { background-image: url("../assets/textures/texture-white.png"); }
+.theme-midnight.is-divider.tex-on { background-image: url("../assets/textures/texture-midnight.png"); }
+
+/* ============================================================
+   SLIDE TYPE 7-10 — CONTENT (1/2/3-column, light & midnight)
+   ============================================================ */
+.rd-content {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+}
+.rd-content--2col { grid-template-columns: 1fr 1fr; }
+.rd-content--3col { grid-template-columns: 1fr 1fr 1fr; }
+
+.rd-content__col-title {
+  font-family: var(--rd-font-sans);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 0 0 20px;
+  color: inherit;
+}
+
+/* Bullet arrow uses the chunky Redis arrow SVG via CSS mask
+   so its color follows currentColor (Hyper on light, Yellow on dark). */
+.rd-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-family: var(--rd-font-sans);
+  font-size: 24px;
+  line-height: 1.5;
+  color: inherit;
+}
+.rd-list > li {
+  position: relative;
+  padding-left: 36px;
+  margin-bottom: 16px;
+  color: inherit;
+}
+.rd-list > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 16px;
+  background-color: var(--rd-hyper-05);
+  -webkit-mask: url("../assets/arrow-right.svg") no-repeat center / contain;
+          mask: url("../assets/arrow-right.svg") no-repeat center / contain;
+}
+.theme-midnight .rd-list > li::before,
+.theme-hyper    .rd-list > li::before { background-color: #DCFF1E; }
+
+.rd-list ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 12px 0 0;
+}
+.rd-list ul > li {
+  padding-left: 24px;
+  font-size: 22px;
+  margin-bottom: 10px;
+  opacity: 0.86;
+}
+.rd-list ul > li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: auto;
+  height: auto;
+  background: none;
+  -webkit-mask: none;
+          mask: none;
+  color: inherit;
+  transform: none;
+}
+
+.rd-lead {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  margin: 0 0 24px;
+  color: inherit;
+}
+
+/* ============================================================
+   SLIDE TYPE 11 — SPLIT (Dusk left + White right)
+   ============================================================ */
+.rd-split {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 640px 1fr;
+}
+.rd-split__left {
+  background: #163341;
+  color: #FFFFFF;
+  padding: 80px 64px;
+  position: relative;
+}
+.rd-split__right {
+  background: #FFFFFF;
+  color: var(--rd-midnight-base);
+  padding: 280px 80px 80px;
+}
+.rd-split__title {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 52px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 24px;
+}
+.rd-split__body {
+  font-family: var(--rd-font-sans);
+  font-size: 22px;
+  line-height: 1.5;
+  margin: 0;
+}
+.rd-split__right p {
+  font-size: 26px;
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+/* Split-slide footer overrides — left side white, right side midnight */
+.rd-split + .rd-slide__footer { display: none; }
+.rd-slide.is-split .rd-slide__footer-num { color: var(--rd-midnight-base); }
+.rd-slide.is-split .rd-slide__footer-left { color: #FFFFFF; }
+.rd-slide.is-split .rd-slide__footer-left img { filter: brightness(0) invert(1); }
+
+/* ============================================================
+   SLIDE TYPE 12 — STAT CALLOUT, single large number
+   ============================================================ */
+.rd-stat-hero {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.rd-stat-hero__num {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 220px;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--rd-hyper-05);
+  margin: 0;
+}
+/* Large-stat hero variants (grouped together) share one display size.
+   Class-based so the size survives slide reordering. */
+.rd-stat-hero__num--xl { font-size: 300px; }
+
+.theme-midnight .rd-stat-hero__num { color: #DCFF1E; }
+.theme-hyper    .rd-stat-hero__num { color: #FFFFFF; }
+.rd-stat-hero__label {
+  font-family: var(--rd-font-sans);
+  font-size: 32px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  margin: 24px 0 0;
+  max-width: 980px;
+  color: inherit;
+}
+
+/* ============================================================
+   SLIDE TYPE 13 — STAT 3-UP BOXES
+   ============================================================ */
+.rd-stats-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  width: 100%;
+}
+.rd-stat-box {
+  border: 2px solid var(--rd-hyper-05);
+  background-color: #163341;
+  border-radius: 6px;
+  padding: 40px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  min-height: 300px;
+  justify-content: center;
+}
+.theme-midnight .rd-stat-box { border-color: #DCFF1E; }
+.rd-stat-box__num {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 104px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--rd-midnight-base);
+  margin: 0;
+}
+.theme-midnight .rd-stat-box__num { color: #DCFF1E; }
+.rd-stat-box__label {
+  font-family: var(--rd-font-sans);
+  font-size: 22px;
+  line-height: 1.4;
+  margin: 0;
+  color: inherit;
+  opacity: 0.94;
+}
+.rd-stats-quote {
+  margin-top: 60px;
+  font-family: var(--rd-font-sans);
+  font-size: 36px;
+  line-height: 1.35;
+  text-align: center;
+  letter-spacing: -0.01em;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  color: inherit;
+}
+
+/* ============================================================
+   SLIDE TYPE 14 — HYPER CIRCLES
+   ============================================================ */
+.rd-circles {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+}
+.rd-circle {
+  width: 560px;
+  height: 560px;
+  background: var(--rd-hyper-05);
+  border-radius: 50%;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px;
+}
+.rd-circle__num {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 96px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.rd-circle__label {
+  font-family: var(--rd-font-sans);
+  font-size: 26px;
+  line-height: 1.4;
+  margin: 0;
+  max-width: 380px;
+}
+
+/* ============================================================
+   SLIDE TYPE 15 — FEATURE CARDS 3-UP
+   ============================================================ */
+.rd-features-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  width: 100%;
+}
+.rd-feature {
+  background: #163341;
+  border: 2px solid #8a9980;
+  border-radius: 10px;
+  padding: 0 32px 36px;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.theme-light .rd-feature {
+  background: #FFFFFF;
+  border-color: #8a9980;
+}
+.rd-feature__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--rd-font-mono);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin: 0 -32px;
+  padding: 16px 32px;
+  border-bottom: 2px solid #8a9980;
+}
+.rd-feature__eyebrow::before {
+  content: "";
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #DCFF1E;
+}
+.theme-light .rd-feature__eyebrow { color: var(--rd-midnight-base); }
+.theme-light .rd-feature__eyebrow::before { background: var(--rd-hyper-05); }
+.rd-feature__body {
+  font-family: var(--rd-font-sans);
+  font-size: 36px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+  margin: 28px 0 0;
+  flex: 1;
+}
+.theme-light .rd-feature__body { color: var(--rd-midnight-base); }
+.rd-feature__icon {
+  position: absolute;
+  bottom: 28px;
+  right: 28px;
+  width: 64px;
+  height: 64px;
+}
+/* Force-white icon/logo treatment — designers may drop in color or dark
+   files; they always render white on the midnight feature card. */
+.theme-midnight .rd-feature__icon img,
+.theme-midnight .rd-feature__icon svg { filter: brightness(0) invert(1); }
+
+/* ============================================================
+   SLIDE TYPE 16, 17 — NUMBERED STEP CARDS
+   Variants from 3-up to 6-up; light + midnight themes.
+   Card: Hyper border on light, Yellow border on midnight.
+   Ghost number: TT Trailers texture only (NEVER editable text).
+   ============================================================ */
+.rd-steps-3   { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; width: 100%; }
+.rd-steps-4   { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; width: 100%; }
+/* 5-up: 3 cards in row 1, 2 cards centered in row 2.
+   Uses a 6-column grid where each card spans 2 cols. */
+.rd-steps-5   { display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px; width: 100%; }
+.rd-steps-5 > :nth-child(1) { grid-column: 1 / span 2; }
+.rd-steps-5 > :nth-child(2) { grid-column: 3 / span 2; }
+.rd-steps-5 > :nth-child(3) { grid-column: 5 / span 2; }
+.rd-steps-5 > :nth-child(4) { grid-column: 2 / span 2; }
+.rd-steps-5 > :nth-child(5) { grid-column: 4 / span 2; }
+.rd-steps-6   { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; width: 100%; }
+.rd-steps-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; width: 100%; max-width: 1200px; margin: 0 auto; }
+.rd-steps-2x3 { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 24px; width: 100%; height: 100%; }
+.rd-steps-3x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 24px; width: 100%; height: 100%; }
+
+/* Wrap layout — keeps card width the same as 3-up, centers partial rows. */
+.rd-steps-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  justify-content: center;
+  width: 100%;
+}
+.rd-steps-wrap > .rd-step {
+  flex: 0 0 calc((100% - 64px) / 3);
+}
+
+.rd-step {
+  --ghost-size: 360px;
+  --ghost-width: 200px;
+  border: 2px solid var(--rd-hyper-05);
+  border-radius: 8px;
+  padding: 32px 32px 32px var(--ghost-width);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 240px;
+  background: transparent;
+}
+.theme-midnight .rd-step { border-color: #DCFF1E; }
+
+.rd-step__ghost {
+  position: absolute;
+  left: -30px;
+  top: 44px;
+  width: var(--ghost-width);
+  text-align: center;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 500;
+  font-size: var(--ghost-size);
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+  color: #E6E6E6;          /* light dusk on white — barely-there texture */
+  opacity: 0.8;
+  pointer-events: none;
+  user-select: none;
+  margin: 0;
+  z-index: 0;
+}
+.theme-midnight .rd-step__ghost { color: #163341; }
+
+.rd-step__content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  font-family: var(--rd-font-sans);
+  font-size: 24px;
+  line-height: 1.4;
+  color: inherit;
+}
+.rd-step__content strong {
+  font-weight: 500;
+  font-size: 32px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* Smaller numbers + smaller gutters at higher card counts.
+   The 5-up grid keeps the full 3-up card style — only 4-up and 6-up scale down. */
+.rd-steps-4 .rd-step { --ghost-size: 280px; --ghost-width: 160px; }
+.rd-steps-6 .rd-step { --ghost-size: 180px; --ghost-width: 110px; }
+.rd-steps-4 .rd-step__content,
+.rd-steps-6 .rd-step__content { font-size: 20px; }
+.rd-steps-4 .rd-step__content strong,
+.rd-steps-6 .rd-step__content strong { font-size: 22px; }
+
+/* ============================================================
+   SLIDE TYPE 18 — CODE BLOCK
+   ============================================================ */
+.rd-code-block {
+  background: #163341;
+  border: 1px solid #DCFF1E;
+  padding: 40px;
+  font-family: var(--rd-font-mono);
+  font-size: 20px;
+  line-height: 1.6;
+  color: #FFFFFF;
+  border-radius: 8px;
+  overflow: auto;
+  white-space: pre;
+  width: 100%;
+  box-sizing: border-box;
+}
+.rd-code-block .tok-kw  { color: #80DBFF; }
+.rd-code-block .tok-str { color: #C795E3; }
+.rd-code-block .tok-com { color: #DCFF1E; }
+.rd-code-block .tok-fn  { color: #FD736A; }
+.rd-code-block .tok-num { color: #C795E3; }
+
+/* ============================================================
+   SLIDE TYPE 19 — CENTERED TITLE / DIAGRAM SLIDE
+   Title + subtitle use the same top anchors as other slides.
+   Media area is a flexible drop zone: any child (img/svg/video/div)
+   auto-scales to fit, preserving aspect ratio.
+   ============================================================ */
+.rd-media-drop {
+  position: absolute;
+  top: 240px;
+  left: 80px;
+  right: 80px;
+  bottom: 140px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #B9C2C6;
+  overflow: hidden;
+  text-align: center;
+}
+.rd-media-drop > * {
+  max-width: 100%;
+  max-height: 100%;
+}
+.rd-media-drop img,
+.rd-media-drop video,
+.rd-media-drop svg,
+.rd-media-drop iframe {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.rd-media-drop__hint {
+  font-family: var(--rd-font-mono);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #B9C2C6;
+  padding: 16px 24px;
+}
+
+/* Legacy .rd-centered classes — kept for backwards compat if used elsewhere */
+.rd-centered {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 200px;
+  text-align: center;
+}
+
+/* ============================================================
+   BATCH 1 — People cards, Agenda, Large Stat variants
+   ============================================================ */
+
+/* ---------- People Cards (3-up / 4×2) ---------- */
+.rd-people {
+  display: grid;
+  gap: 32px;
+  width: 100%;
+}
+.rd-people--3 { grid-template-columns: repeat(3, 1fr); }
+.rd-people--4 { grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.rd-people--4.rd-people--rows-2 { grid-template-rows: 1fr 1fr; }
+
+.rd-person {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+/* 3-up: green-outlined cards with an inset silhouette photo */
+.rd-people--3 .rd-person {
+  background: transparent;
+  border: 1.5px solid #DCFF1E;
+  border-radius: 16px;
+  padding: 30px;
+}
+/* 4×2: chrome-less — silhouette photo + text only */
+.rd-people--4 .rd-person {
+  background: transparent;
+  border: none;
+  padding: 0;
+  align-items: flex-start;
+}
+.rd-person__photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  background: #E6E6E6 url("../assets/avatar-placeholder.svg") center / cover no-repeat;
+  color: transparent;          /* hide placeholder text; silhouette implies the photo */
+  font-size: 0;
+}
+.rd-people--4 .rd-person__photo { max-width: 285px; }
+.rd-person__meta {
+  display: flex;
+  flex-direction: column;
+  color: #FFFFFF;
+}
+.rd-people--3 .rd-person__meta { padding: 26px 0 4px; gap: 14px; }
+.rd-people--4 .rd-person__meta { padding: 16px 0 0; gap: 8px; }
+.rd-person__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--rd-font-sans);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0;
+}
+.rd-people--4 .rd-person__name { font-size: 19px; }
+.rd-person__name::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #DCFF1E;
+  flex-shrink: 0;
+}
+.rd-person__title {
+  font-family: var(--rd-font-mono);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--rd-dusk-04);
+  margin: 0 0 0 23px;
+}
+.rd-people--4 .rd-person__title { font-size: 13px; margin-left: 23px; }
+
+/* ---------- Agenda / Numbered list ---------- */
+.rd-agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 32px; width: 100%; }
+.rd-agenda__item {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  align-items: baseline;
+  gap: 24px;
+}
+.rd-agenda__num {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--rd-midnight-base);
+  margin: 0;
+}
+.theme-midnight .rd-agenda__num { color: var(--rd-white); }
+.rd-agenda__body { padding-top: 12px; }
+.rd-agenda__label {
+  font-family: var(--rd-font-sans);
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  margin: 0;
+  color: inherit;
+}
+.rd-agenda__sub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--rd-font-sans);
+  font-size: 22px;
+  line-height: 1.4;
+  margin: 8px 0 0;
+  color: var(--rd-dusk-07);
+}
+.theme-midnight .rd-agenda__sub { color: var(--rd-dusk-04); }
+.rd-agenda__sub::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 16px;
+  margin-right: 10px;
+  background-color: var(--rd-hyper-05);
+  -webkit-mask: url("../assets/arrow-right.svg") no-repeat center / contain;
+          mask: url("../assets/arrow-right.svg") no-repeat center / contain;
+  flex: 0 0 auto;
+}
+.theme-midnight .rd-agenda__sub::before { background-color: #DCFF1E; }
+
+/* ---------- Large Stat variants (25, 26, 27) ----------
+   Reuse .rd-stat-hero (already defined for slide 12).
+   Add color modifier classes per spec. */
+.rd-slide.theme-light .rd-stat-hero__num--midnight { color: var(--rd-midnight-base); }
+.rd-slide.theme-hyper .rd-stat-hero__num--white    { color: var(--rd-white); }
+.rd-slide.theme-midnight .rd-stat-hero__num--yellow { color: #DCFF1E; }
+.rd-slide.theme-midnight .rd-stat-hero__num--purple { color: #C795E3; }
+.rd-slide.theme-midnight .rd-stat-hero__num--blue   { color: #80DBFF; }
+
+/* ============================================================
+   BATCH 2 — Tables (simple, detailed, 6-column)
+   ============================================================ */
+
+/* ---------- Simple table (slides 30, 31) ---------- */
+.rd-table-deck {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--rd-font-sans);
+  color: inherit;
+}
+.rd-table-deck th,
+.rd-table-deck td {
+  text-align: left;
+  vertical-align: top;
+  padding: 18px 20px;
+  font-size: 18px;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--rd-midnight-base);
+}
+.rd-table-deck thead th {
+  font-weight: 500;
+  font-size: 18px;
+  color: var(--rd-midnight-base);
+  border-bottom-width: 2px;
+}
+.rd-table-deck tbody tr:last-child td { border-bottom: 0; }
+.rd-table-deck .rd-table-deck__highlight {
+  border-left: 3px solid var(--rd-hyper-05);
+  padding-left: 17px;
+}
+.theme-midnight .rd-table-deck th,
+.theme-midnight .rd-table-deck td { border-bottom-color: var(--rd-white); color: var(--rd-white); }
+.theme-midnight .rd-table-deck thead th { color: #DCFF1E; }
+.theme-midnight .rd-table-deck .rd-table-deck__group {
+  background: #163341;
+  color: #DCFF1E;
+  font-weight: 500;
+  border-left: 3px solid var(--rd-hyper-05);
+}
+
+/* ---------- Detailed / project tracker table (slides 32, 33) ---------- */
+.rd-table-tracker {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--rd-font-sans);
+  font-size: 16px;
+  color: inherit;
+}
+.rd-table-tracker th,
+.rd-table-tracker td {
+  text-align: left;
+  vertical-align: top;
+  padding: 14px 16px;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--rd-dusk-04);
+}
+.rd-table-tracker thead th {
+  font-weight: 500;
+  color: var(--rd-midnight-base);
+  border-bottom-width: 2px;
+  border-bottom-color: var(--rd-midnight-base);
+}
+.rd-table-tracker tbody tr:nth-child(even) td { background: #F8F8F8; }
+.rd-table-tracker .rd-table-tracker__group td {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  color: var(--rd-hyper-05);
+  background: transparent !important;
+  padding-top: 24px;
+  border-bottom: 0;
+}
+
+.theme-midnight .rd-table-tracker th,
+.theme-midnight .rd-table-tracker td { color: var(--rd-white); border-bottom-color: var(--rd-dusk-07); }
+.theme-midnight .rd-table-tracker thead th { color: #DCFF1E; border-bottom-color: var(--rd-white); }
+.theme-midnight .rd-table-tracker tbody tr:nth-child(even) td { background: rgba(22,51,65,0.4); }
+.theme-midnight .rd-table-tracker .rd-table-tracker__group td {
+  color: #DCFF1E;
+  border-left: 3px solid var(--rd-hyper-05);
+  padding-left: 13px;
+}
+
+/* ---------- Projects table — grouped header + rollup group rows (slides 32, 33) ---------- */
+.rd-table-projects {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--rd-font-sans);
+  font-size: 16px;
+  color: inherit;
+  table-layout: auto;
+}
+.rd-table-projects th,
+.rd-table-projects td {
+  text-align: left;
+  vertical-align: top;
+  padding: 9px 12px;
+  line-height: 1.3;
+  font-weight: 400;
+  border: none;
+}
+.rd-table-projects thead .rd-table-projects__sections th {
+  font-weight: 400;
+  font-size: 17px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rd-midnight-base);
+  color: var(--rd-midnight-base);
+}
+.rd-table-projects thead .rd-table-projects__cols th {
+  font-weight: 400;
+  font-size: 17px;
+  padding-top: 14px;
+  padding-bottom: 10px;
+  color: var(--rd-midnight-base);
+}
+.rd-table-projects tbody td { color: var(--rd-midnight-base); }
+.rd-table-projects__group td {
+  font-weight: 500;
+  background: #EEEEEE;
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+.rd-table-projects__group td:first-child { padding-left: 12px; }
+
+/* Dark theme */
+.theme-midnight .rd-table-projects thead .rd-table-projects__sections th,
+.theme-midnight .rd-table-projects thead .rd-table-projects__cols th { color: var(--rd-white); }
+.theme-midnight .rd-table-projects thead .rd-table-projects__sections th { border-bottom-color: rgba(255,255,255,0.45); }
+.theme-midnight .rd-table-projects tbody td { color: var(--rd-white); }
+.theme-midnight .rd-table-projects__group td { background: #1B3744; }
+
+/* ---------- 6-Column Text Table (slide 34) ---------- */
+.rd-table-6col {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--rd-font-sans);
+  table-layout: fixed;
+}
+.rd-table-6col th,
+.rd-table-6col td {
+  text-align: left;
+  vertical-align: top;
+  padding: 16px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  border: 1px solid var(--rd-midnight-base);
+  color: inherit;
+}
+.rd-table-6col thead th {
+  font-weight: 500;
+  font-size: 18px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-table-6col th,
+.theme-midnight .rd-table-6col td { border-color: var(--rd-white); color: var(--rd-white); }
+.theme-midnight .rd-table-6col thead th { color: #DCFF1E; }
+
+/* ---------- Compare Table — row-label + 5 columns (slide 30) ---------- */
+.rd-table-compare {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--rd-font-sans);
+  table-layout: fixed;
+}
+.rd-table-compare col.rd-table-compare__label-col { width: 18%; }
+.rd-table-compare th,
+.rd-table-compare td {
+  text-align: left;
+  vertical-align: top;
+  padding: 22px 18px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--rd-midnight-base);
+  border-bottom: 1px solid var(--rd-dusk-06);
+}
+.rd-table-compare thead th {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  padding-top: 0;
+  padding-bottom: 16px;
+  border-bottom: none;
+  color: var(--rd-midnight-base);
+}
+.rd-table-compare tbody tr:last-child > td { border-bottom: none; }
+
+/* First-column row-label box — a single Hyper-stroke container
+   with a light Dusk fill that grows with however many rows the deck
+   author drops in. Borders are only emitted on the first/last <tbody>
+   rows so the box reads as one continuous shape. */
+.rd-table-compare__label {
+  font-weight: 500;
+  font-size: 17px;
+  background: #eeeeee;
+  border-left: 1.5px solid var(--rd-hyper-05);
+  border-right: 1.5px solid var(--rd-hyper-05);
+  border-bottom: none;
+}
+.rd-table-compare tbody tr:first-child > td.rd-table-compare__label {
+  border-top: 1.5px solid var(--rd-hyper-05);
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+.rd-table-compare tbody tr:last-child > td.rd-table-compare__label {
+  border-bottom: 1.5px solid var(--rd-hyper-05);
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.theme-midnight .rd-table-compare th,
+.theme-midnight .rd-table-compare td { color: var(--rd-white); border-bottom-color: rgba(255,255,255,0.15); }
+.theme-midnight .rd-table-compare thead th { color: #DCFF1E; }
+.theme-midnight .rd-table-compare__label {
+  background: #163341;
+  border-left-color: #DCFF1E;
+  border-right-color: #DCFF1E;
+}
+.theme-midnight .rd-table-compare tbody tr:first-child > td.rd-table-compare__label { border-top-color: #DCFF1E; }
+.theme-midnight .rd-table-compare tbody tr:last-child > td.rd-table-compare__label { border-bottom-color: #DCFF1E; }
+
+/* ============================================================
+   BATCH 3 — Org charts, icon library, customer logos
+   ============================================================ */
+
+/* ---------- Org chart (slides 22, 23) ---------- */
+.rd-org { display: flex; flex-direction: column; align-items: center; gap: 32px; width: 100%; }
+.rd-org__row { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+.rd-org__box {
+  background: #FFFFFF;
+  border: 1px solid var(--rd-midnight-base);
+  border-radius: 6px;
+  padding: 14px 18px;
+  min-width: 240px;
+  font-family: var(--rd-font-sans);
+  color: var(--rd-midnight-base);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+}
+.rd-org__box::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rd-hyper-05);
+}
+.rd-org__box--blue::before   { background: #80DBFF; }
+.rd-org__box--purple::before { background: #C795E3; }
+.rd-org__box--white::before  { background: var(--rd-white); border: 1px solid var(--rd-midnight-base); }
+.rd-org__name {
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.2;
+  margin: 0 0 0 22px;
+}
+.rd-org__title {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--rd-dusk-07);
+  margin: 0 0 0 22px;
+}
+.rd-org__line {
+  width: 1px;
+  height: 24px;
+  background: var(--rd-midnight-base);
+}
+.rd-org__hline {
+  height: 1px;
+  background: var(--rd-midnight-base);
+}
+
+/* Dusk variant: medium grey-blue background; white boxes/borders/lines */
+.rd-org--dusk { padding: 80px; background: #B9C2C6; }
+.rd-org--dusk .rd-org__box { border-color: #FFFFFF; background: #FFFFFF; }
+.rd-org--dusk .rd-org__line,
+.rd-org--dusk .rd-org__hline { background: #FFFFFF; }
+
+/* ---------- Org chart — column layout (slides 37, 38) ----------
+   5-row × 5-col CSS grid (3 box columns + 2 gap columns).
+   Slot boxes via --r{row}c{col} classes.
+   Connectors are explicit <span> elements that live in the gap rows/cols,
+   so no line ever passes "through" a box. */
+.rd-orgcols {
+  --oc-box-w: 380px;
+  --oc-gap-x: 90px;
+  --oc-gap-y: 28px;
+  --oc-stroke: var(--rd-midnight-base);
+  --oc-text: var(--rd-midnight-base);
+  display: grid;
+  grid-template-columns: var(--oc-box-w) var(--oc-gap-x) var(--oc-box-w) var(--oc-gap-x) var(--oc-box-w);
+  grid-template-rows: auto var(--oc-gap-y) auto var(--oc-gap-y) auto var(--oc-gap-y) auto var(--oc-gap-y) auto;
+  justify-content: center;
+  font-family: var(--rd-font-mono);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--oc-text);
+  width: 100%;
+}
+
+.rd-orgcols__box {
+  position: relative;
+  border: 1px solid var(--oc-stroke);
+  border-radius: 4px;
+  padding: 14px 18px 14px 46px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  min-height: 62px;
+}
+.rd-orgcols__box p { margin: 0; }
+.rd-orgcols__dot {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--oc-stroke);
+}
+.rd-orgcols__box.--red    .rd-orgcols__dot { background: var(--rd-hyper-05); }
+.rd-orgcols__box.--blue   .rd-orgcols__dot { background: #80DBFF; }
+.rd-orgcols__box.--purple .rd-orgcols__dot { background: #C795E3; }
+.rd-orgcols__box.--grey   .rd-orgcols__dot { background: #4A6571; }
+.rd-orgcols__box.--white  .rd-orgcols__dot { background: #FFFFFF; }
+.rd-orgcols__box.--yellow .rd-orgcols__dot { background: #DCFF1E; }
+
+/* Grid positions */
+.rd-orgcols__box.--r1c2 { grid-column: 3; grid-row: 1; }
+.rd-orgcols__box.--r2c1 { grid-column: 1; grid-row: 3; }
+.rd-orgcols__box.--r2c2 { grid-column: 3; grid-row: 3; }
+.rd-orgcols__box.--r2c3 { grid-column: 5; grid-row: 3; }
+.rd-orgcols__box.--r3c1 { grid-column: 1; grid-row: 5; }
+.rd-orgcols__box.--r3c2 { grid-column: 3; grid-row: 5; }
+.rd-orgcols__box.--r3c3 { grid-column: 5; grid-row: 5; }
+.rd-orgcols__box.--r4c1 { grid-column: 1; grid-row: 7; }
+.rd-orgcols__box.--r4c2 { grid-column: 3; grid-row: 7; }
+.rd-orgcols__box.--r4c3 { grid-column: 5; grid-row: 7; }
+.rd-orgcols__box.--r5c1 { grid-column: 1; grid-row: 9; }
+.rd-orgcols__box.--r5c2 { grid-column: 3; grid-row: 9; }
+.rd-orgcols__box.--r5c3 { grid-column: 5; grid-row: 9; }
+
+/* Connectors are siblings of the boxes, living in odd-numbered rows (gap rows) */
+.rd-orgcols__vline {
+  width: 1px;
+  background: var(--oc-stroke);
+  justify-self: center;
+  height: 100%;
+}
+.rd-orgcols__hline {
+  height: 1px;
+  background: var(--oc-stroke);
+  align-self: center;
+  width: 100%;
+}
+
+/* Slot connectors into the right grid cells */
+.rd-orgcols__vline.--top-to-r2c2 { grid-column: 3; grid-row: 2; }
+.rd-orgcols__hline.--r2-left     { grid-column: 2; grid-row: 3; }
+.rd-orgcols__hline.--r2-right    { grid-column: 4; grid-row: 3; }
+.rd-orgcols__vline.--r2c1-r3c1   { grid-column: 1; grid-row: 4; }
+.rd-orgcols__vline.--r2c2-r3c2   { grid-column: 3; grid-row: 4; }
+.rd-orgcols__vline.--r2c3-r3c3   { grid-column: 5; grid-row: 4; }
+.rd-orgcols__vline.--r3c1-r4c1   { grid-column: 1; grid-row: 6; }
+.rd-orgcols__vline.--r3c2-r4c2   { grid-column: 3; grid-row: 6; }
+.rd-orgcols__vline.--r3c3-r4c3   { grid-column: 5; grid-row: 6; }
+.rd-orgcols__vline.--r4c1-r5c1   { grid-column: 1; grid-row: 8; }
+.rd-orgcols__vline.--r4c2-r5c2   { grid-column: 3; grid-row: 8; }
+.rd-orgcols__vline.--r4c3-r5c3   { grid-column: 5; grid-row: 8; }
+
+/* Dusk variant — medium grey-blue slide bg, white strokes/text */
+.rd-slide.is-orgcols-dusk {
+  background: var(--rd-dusk-06);
+  color: var(--rd-white);
+}
+.rd-slide.is-orgcols-dusk .rd-slide__title,
+.rd-slide.is-orgcols-dusk .rd-slide__subtitle { color: var(--rd-white); }
+.rd-slide.is-orgcols-dusk .rd-orgcols {
+  --oc-stroke: var(--rd-white);
+  --oc-text: var(--rd-white);
+}
+.rd-slide.is-orgcols-dusk .rd-slide__footer,
+.rd-slide.is-orgcols-dusk .rd-slide__footer-left,
+.rd-slide.is-orgcols-dusk .rd-slide__footer-num { color: var(--rd-white); }
+.rd-slide.is-orgcols-dusk .rd-slide__footer-left img { filter: brightness(0) invert(1); }
+
+/* ---------- 6-Column Text List (slides 48, 49) ---------- */
+.rd-6col {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
+  width: 100%;
+}
+.rd-6col__col {
+  padding: 0 22px;
+  border-left: 1px solid var(--rd-dusk-04);
+  font-family: var(--rd-font-sans);
+}
+.rd-6col__col:first-child { padding-left: 0; border-left: none; }
+.rd-6col__col h3 {
+  font-family: var(--rd-font-sans);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 28px;
+  color: var(--rd-midnight-base);
+}
+.rd-6col__col p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 14px;
+  color: var(--rd-midnight-base);
+  text-wrap: pretty;
+}
+.rd-6col__col p:last-child { margin-bottom: 0; }
+
+/* Midnight theme: yellow column headings, white body, darker dividers */
+.theme-midnight .rd-6col__col { border-left-color: var(--rd-dusk-07); }
+.theme-midnight .rd-6col__col h3 { color: #DCFF1E; }
+.theme-midnight .rd-6col__col p  { color: var(--rd-white); }
+
+/* ---------- 2-Row Timeline (slides 50, 51) ----------
+   Each row is a flex row of 4 item columns. Each item is a flex column:
+   date, dot, heading, body. A single absolutely-positioned rule sits
+   behind the row at the dot's vertical center. */
+.rd-timeline2 {
+  --tl-accent: var(--rd-hyper-05);
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  width: 100%;
+}
+.theme-midnight .rd-timeline2 { --tl-accent: #DCFF1E; }
+
+.rd-timeline2__row {
+  display: flex;
+  gap: 28px;
+  position: relative;
+}
+.rd-timeline2__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;            /* dot center: 16px date + 18px gap + 7px (half-dot) = 41px */
+  height: 2px;
+  background: var(--tl-accent);
+  z-index: 0;
+}
+.rd-timeline2__item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.rd-timeline2__date {
+  font-family: var(--rd-font-mono);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--tl-accent);
+  margin: 0 0 18px;
+}
+.rd-timeline2__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tl-accent);
+  margin: 0 0 28px;
+}
+.rd-timeline2__heading {
+  font-family: var(--rd-font-sans);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0 0 16px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-timeline2__heading { color: var(--rd-white); }
+.rd-timeline2__body {
+  font-family: var(--rd-font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--rd-midnight-base);
+  max-width: 28ch;
+}
+.theme-midnight .rd-timeline2__body { color: var(--rd-white); }
+
+/* ---------- Phased Gantt Roadmap (slides 52, 53) ----------
+   13-column month grid. Phase chips top-right. Pills positioned via
+   inline grid-column on .rd-gantt2__pill. Theme/phase colors via
+   --gp1/--gp2/--gp3/--gms CSS variables set on the .rd-gantt2 root. */
+.rd-gantt2 {
+  --gp1: #C795E3;
+  --gp2: #80DBFF;
+  --gp3: #DCFF1E;
+  --gms: var(--rd-dusk-06);
+  --ggrid: var(--rd-dusk-07);
+  --gtext: var(--rd-white);
+  --gcols: 13; /* @kind other */
+  width: 100%;
+  position: relative;
+  color: var(--gtext);
+  font-family: var(--rd-font-mono);
+}
+.rd-gantt2.--light {
+  --gp1: var(--rd-dusk-07);
+  --gp2: #80DBFF;
+  --gp3: #C795E3;
+  --gms: var(--rd-midnight-base);
+  --ggrid: var(--rd-dusk-04);
+  --gtext: var(--rd-midnight-base);
+}
+
+.rd-gantt2__chips {
+  display: flex;
+  gap: 14px;
+  position: absolute;
+  top: -226px;   /* aligns with title row */
+  right: 0;
+  z-index: 2;
+}
+.rd-gantt2__chip {
+  font-family: var(--rd-font-mono);
+  font-size: 18px;
+  padding: 14px 36px;
+  border-radius: 999px;
+  color: var(--rd-midnight-base);
+  white-space: nowrap;
+}
+.rd-gantt2__chip.--c1 { background: var(--gp1); }
+.rd-gantt2__chip.--c2 { background: var(--gp2); }
+.rd-gantt2__chip.--c3 { background: var(--gp3); }
+.rd-gantt2.--light .rd-gantt2__chip.--c1 { color: var(--rd-white); }
+
+.rd-gantt2__head {
+  display: grid;
+  grid-template-columns: repeat(var(--gcols), 1fr);
+  border-bottom: 1px solid var(--ggrid);
+  padding-bottom: 10px;
+  font-size: 19px;
+}
+.rd-gantt2__year  { grid-row: 1; line-height: 1.3; }
+.rd-gantt2__month { grid-row: 2; line-height: 1.3; padding-top: 4px; }
+
+.rd-gantt2__body {
+  position: relative;
+  padding-top: 14px;
+}
+.rd-gantt2__gridlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rd-gantt2__gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px dotted var(--ggrid);
+}
+.rd-gantt2__gridline.--year {
+  border-left-style: solid;
+}
+
+.rd-gantt2__rows {
+  display: grid;
+  grid-template-columns: repeat(var(--gcols), 1fr);
+  grid-auto-rows: 40px;
+  row-gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+/* pill base */
+.rd-gantt2__pill {
+  font-family: var(--rd-font-mono);
+  font-size: 14px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--rd-midnight-base);
+  height: 32px;
+  align-self: center;
+  margin: 0 6px;
+}
+.rd-gantt2__pill.--c1 { background: var(--gp1); }
+.rd-gantt2__pill.--c2 { background: var(--gp2); }
+.rd-gantt2__pill.--c3 { background: var(--gp3); }
+.rd-gantt2.--light .rd-gantt2__pill.--c1 { color: var(--rd-white); }
+
+/* outlined variant */
+.rd-gantt2__pill.--outline {
+  background: transparent;
+  border: 1.5px solid currentColor;
+  color: var(--gtext);
+}
+.rd-gantt2__pill.--outline.--c1 { color: var(--gp1); border-color: var(--gp1); }
+.rd-gantt2__pill.--outline.--c2 { color: var(--gp2); border-color: var(--gp2); }
+.rd-gantt2__pill.--outline.--c3 { color: var(--gp3); border-color: var(--gp3); }
+
+/* milestone pill (dark with diamond marker on left) */
+.rd-gantt2__pill.--milestone {
+  background: var(--gms);
+  color: var(--rd-white);
+  position: relative;
+  margin-left: 18px;
+}
+.rd-gantt2.--light .rd-gantt2__pill.--milestone { color: var(--rd-white); }
+.rd-gantt2__pill.--milestone::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  background: var(--gms);
+  transform: translateY(-50%) rotate(45deg);
+  margin-right: -8px;
+}
+
+/* text-only annotation block sitting in a row (no pill) */
+.rd-gantt2__note {
+  font-family: var(--rd-font-mono);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--gtext);
+  align-self: center;
+  padding: 4px 6px;
+}
+
+/* ---------- Stage Cards (text above colored bottom bar) — slides 52, 53 ---------- */
+.rd-stagecards {
+  display: grid;
+  grid-template-columns: repeat(var(--sc-cols, 4), 1fr);
+  column-gap: 0;
+  width: 100%;
+  position: relative;
+}
+.rd-stagecards__col {
+  display: flex;
+  flex-direction: column;
+  padding: 0 32px 0 32px;
+  position: relative;
+  min-height: 460px;
+}
+.rd-stagecards__col + .rd-stagecards__col { border-left: 1.5px solid var(--rd-dusk-04); }
+.theme-midnight .rd-stagecards__col + .rd-stagecards__col { border-left-color: var(--rd-dusk-07); }
+.rd-stagecards__col:first-child { padding-left: 0; }
+.rd-stagecards__col:last-child  { padding-right: 0; }
+.rd-stagecards__card {
+  font-family: var(--rd-font-sans);
+  margin-top: var(--sc-offset, 0);
+}
+.rd-stagecards__col:nth-child(1) .rd-stagecards__card { margin-top: 0; }
+.rd-stagecards__col:nth-child(2) .rd-stagecards__card { margin-top: 180px; }
+.rd-stagecards__col:nth-child(3) .rd-stagecards__card { margin-top: 0; }
+.rd-stagecards__col:nth-child(4) .rd-stagecards__card { margin-top: 180px; }
+.rd-stagecards__h {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0 0 16px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-stagecards__h { color: var(--rd-white); }
+.rd-stagecards__p {
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--rd-midnight-base);
+  max-width: 30ch;
+}
+.theme-midnight .rd-stagecards__p { color: var(--rd-white); }
+
+.rd-stagecards__bar {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--sc-cols, 4), 1fr);
+  height: 18px;
+  margin-top: 48px;
+}
+.rd-stagecards__bar span {
+  background: #C795E3;
+}
+.rd-stagecards__labels {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--sc-cols, 4), 1fr);
+  font-family: var(--rd-font-sans);
+  font-size: 22px;
+  margin-top: 28px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-stagecards__labels { color: var(--rd-white); }
+.rd-stagecards__labels span { padding: 0 32px; }
+.rd-stagecards__labels span:first-child { padding-left: 0; }
+.rd-stagecards__labels span:last-child  { padding-right: 0; }
+
+/* multi-color bar variant: set per-segment color */
+.rd-stagecards__bar.--multi span:nth-child(1) { background: var(--rd-dusk-07); }
+.rd-stagecards__bar.--multi span:nth-child(2) { background: var(--rd-dusk-06); }
+.rd-stagecards__bar.--multi span:nth-child(3) { background: #C795E3; }
+.rd-stagecards__bar.--multi span:nth-child(4) { background: var(--rd-hyper-05); }
+
+/* ---------- Stage Chevron Arrows w/ text below — slides 54, 55, 56 ---------- */
+.rd-stagearr {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.rd-stagearr__row {
+  display: flex;
+  gap: 0;
+  align-items: stretch;
+}
+.rd-stagearr__chev {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rd-font-sans);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--rd-white);
+  padding: 0 36px;
+  clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 50%, calc(100% - 36px) 100%, 0 100%, 36px 50%);
+  margin-left: -36px;
+}
+.rd-stagearr__chev:first-child {
+  clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 50%, calc(100% - 36px) 100%, 0 100%);
+  margin-left: 0;
+}
+.rd-stagearr__chev:last-child {
+  clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 50%, calc(100% - 36px) 100%, 0 100%, 36px 50%);
+}
+.rd-stagearr__chev:first-child:last-child {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* filled multi-color variant */
+.rd-stagearr__chev.--c1 { background: var(--rd-dusk-07); }
+.rd-stagearr__chev.--c2 { background: var(--rd-dusk-06); }
+.rd-stagearr__chev.--c3 { background: #80DBFF; color: var(--rd-midnight-base); }
+.rd-stagearr__chev.--c4 { background: #C795E3; color: var(--rd-midnight-base); }
+.rd-stagearr__chev.--c5 { background: var(--rd-hyper-05); color: var(--rd-white); }
+
+/* outlined variant (dark theme blueprint look) */
+.rd-stagearr__chev.--outline {
+  background: var(--rd-dusk-07);
+  color: var(--rd-white);
+  position: relative;
+}
+.rd-stagearr.--outline .rd-stagearr__chev { color: var(--rd-white); }
+.rd-stagearr.--outline .rd-stagearr__chev::before {
+  content: "";
+  position: absolute;
+  inset: 4px 4px;
+  border: 1.5px solid #80DBFF;
+  clip-path: inherit;
+}
+
+/* dropline + text below */
+.rd-stagearr__below {
+  display: grid;
+  grid-template-columns: repeat(var(--sa-cols, 5), 1fr);
+  gap: 0;
+  position: relative;
+}
+.rd-stagearr__dropline {
+  position: absolute;
+  top: -26px;
+  width: 1px;
+  height: 44px;
+  background: var(--rd-midnight-base);
+}
+.theme-midnight .rd-stagearr__dropline { background: var(--rd-white); }
+.rd-stagearr__item {
+  font-family: var(--rd-font-sans);
+  padding: 24px 24px 0 24px;
+  position: relative;
+}
+.rd-stagearr__item:first-child { padding-left: 0; }
+.rd-stagearr__h {
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0 0 14px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-stagearr__h { color: var(--rd-white); }
+.rd-stagearr__p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--rd-midnight-base);
+  max-width: 30ch;
+}
+.theme-midnight .rd-stagearr__p { color: var(--rd-white); }
+
+/* ---------- GTM Arrow Flow w/ bullet lists — slides 57, 58 ---------- */
+.rd-gtmflow {
+  width: 100%;
+}
+.rd-gtmflow__chev-row {
+  display: flex;
+  align-items: stretch;
+}
+.rd-gtmflow__chev {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  padding: 0 60px 0 32px;
+  font-family: var(--rd-font-sans);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--rd-white);
+  clip-path: polygon(0 0, calc(100% - 38px) 0, 100% 50%, calc(100% - 38px) 100%, 0 100%);
+  margin-right: -38px;
+  line-height: 1.25;
+}
+.rd-gtmflow__chev.--a { background: var(--rd-dusk-07); flex: 4 1 0; }
+.rd-gtmflow__chev.--b { background: var(--rd-dusk-06); flex: 1 1 0; padding-left: 60px; clip-path: polygon(0 0, calc(100% - 38px) 0, 100% 50%, calc(100% - 38px) 100%, 0 100%, 38px 50%); color: var(--rd-white); }
+.rd-gtmflow__chev.--c { background: var(--rd-dusk-04); flex: 1 1 0; padding-left: 60px; clip-path: polygon(0 0, calc(100% - 38px) 0, 100% 50%, calc(100% - 38px) 100%, 0 100%, 38px 50%); color: var(--rd-midnight-base); margin-right: 0; }
+
+.rd-gtmflow__lists {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0 32px;
+  margin-top: 28px;
+  font-family: var(--rd-font-sans);
+}
+.rd-gtmflow__col h4 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 18px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-gtmflow__col h4 { color: var(--rd-white); }
+.rd-gtmflow__col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rd-gtmflow__col li {
+  font-size: 17px;
+  line-height: 1.4;
+  position: relative;
+  padding-left: 22px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-gtmflow__col li { color: var(--rd-white); }
+.rd-gtmflow__col li::before {
+  content: "";
+  width: 6px; height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  position: absolute;
+  left: 4px; top: 10px;
+}
+
+/* ---------- Phase Bar — slides 59, 60 ---------- */
+.rd-phasebar {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.rd-phasebar__bar {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  height: 14px;
+  background: var(--rd-dusk-04);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
+}
+.theme-midnight .rd-phasebar__bar { background: var(--rd-dusk-07); }
+.rd-phasebar__pin {
+  position: absolute;
+  width: 1px;
+  background: var(--rd-midnight-base);
+}
+.theme-midnight .rd-phasebar__pin { background: var(--rd-white); }
+.rd-phasebar__pin.--up   { bottom: calc(50% + 6px); height: 110px; }
+.rd-phasebar__pin.--down { top:    calc(50% + 6px); height: 110px; }
+.rd-phasebar__dot {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--rd-midnight-base);
+  transform: translate(-50%, -50%);
+}
+.theme-midnight .rd-phasebar__dot { background: var(--rd-white); }
+.rd-phasebar__dot.--accent { background: var(--rd-hyper-05); }
+.theme-midnight .rd-phasebar__dot.--accent { background: #DCFF1E; }
+.rd-phasebar__pin.--accent { background: var(--rd-hyper-05); }
+.theme-midnight .rd-phasebar__pin.--accent { background: #DCFF1E; }
+
+.rd-phasebar__label {
+  position: absolute;
+  font-family: var(--rd-font-sans);
+  color: var(--rd-midnight-base);
+  max-width: 28ch;
+  transform: translateX(-2px);
+}
+.theme-midnight .rd-phasebar__label { color: var(--rd-white); }
+.rd-phasebar__label h4 {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 0 0 14px;
+}
+.rd-phasebar__label p {
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 0;
+}
+.rd-phasebar__label.--up   { bottom: calc(50% + 120px); }
+.rd-phasebar__label.--down { top:    calc(50% + 120px); }
+
+/* ---------- 2-col icon + heading + body w/ highlights — slides 61, 62 ---------- */
+.rd-2colicon {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 96px;
+  width: 100%;
+}
+.rd-2colicon__col {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--rd-font-sans);
+}
+.rd-2colicon__icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 36px;
+  color: var(--rd-hyper-05);
+}
+.theme-midnight .rd-2colicon__icon { color: var(--rd-white); }
+.rd-2colicon__icon svg { width: 100%; height: 100%; display: block; }
+.rd-2colicon__icon img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.rd-2colicon__h {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0 0 28px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-2colicon__h { color: #DCFF1E; }
+.rd-2colicon__body {
+  font-size: 19px;
+  line-height: 1.55;
+  margin: 0;
+  color: var(--rd-midnight-base);
+  text-wrap: pretty;
+}
+.theme-midnight .rd-2colicon__body { color: var(--rd-white); }
+.rd-2colicon__hl {
+  background: #DCFF1E;
+  color: var(--rd-midnight-base);
+  padding: 2px 4px;
+  border-radius: 2px;
+  font-weight: 500;
+}
+.theme-midnight .rd-2colicon__hl {
+  background: rgba(255,255,255,0.15);
+  color: var(--rd-white);
+}
+
+/* ---------- 4-col SWOT w/ NEW pill — slides 63, 64 ---------- */
+.rd-4colswot {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 48px;
+  width: 100%;
+  font-family: var(--rd-font-sans);
+}
+.rd-4colswot__col h3 {
+  font-size: 26px;
+  font-weight: 500;
+  margin: 0 0 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rd-dusk-04);
+  color: var(--rd-dusk-07);
+}
+.theme-midnight .rd-4colswot__col h3 {
+  color: #DCFF1E;
+  border-bottom-color: var(--rd-dusk-07);
+}
+.rd-4colswot__col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.rd-4colswot__col li {
+  font-size: 17px;
+  line-height: 1.4;
+  position: relative;
+  padding-left: 22px;
+  color: var(--rd-midnight-base);
+}
+.theme-midnight .rd-4colswot__col li { color: var(--rd-white); }
+.rd-4colswot__col li::before {
+  content: "";
+  width: 6px; height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  position: absolute;
+  left: 4px; top: 10px;
+}
+.rd-4colswot__new {
+  border: 1.5px solid var(--rd-hyper-05);
+  border-radius: 14px;
+  padding: 22px 18px 28px;
+  margin-top: 18px;
+  position: relative;
+}
+.theme-midnight .rd-4colswot__new { border-color: #DCFF1E; }
+.rd-4colswot__new ul { gap: 18px; }
+.rd-4colswot__new-pill {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--rd-hyper-05);
+  color: var(--rd-white);
+  font-family: var(--rd-font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 4px;
+  letter-spacing: 0.06em;
+}
+.theme-midnight .rd-4colswot__new-pill {
+  background: #DCFF1E;
+  color: var(--rd-midnight-base);
+}
+
+/* ---------- Icon library reference (slide 28) ---------- */
+.rd-icon-lib {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 24px 16px;
+  width: 100%;
+}
+.rd-icon-lib__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+.rd-icon-lib__icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.rd-icon-lib__icon img,
+.rd-icon-lib__icon svg { width: 100%; height: 100%; object-fit: contain; }
+.rd-icon-lib__badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--rd-hyper-05);
+  color: #FFFFFF;
+  font-family: var(--rd-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.rd-icon-lib__label {
+  font-family: var(--rd-font-sans);
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.3;
+  color: inherit;
+}
+.theme-midnight .rd-icon-lib__icon img,
+.theme-midnight .rd-icon-lib__icon svg { filter: brightness(0) invert(1); }
+
+/* ---------- Customer logo grid (slide 29) ---------- */
+.rd-logo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: 100%;
+}
+.rd-logo-grid__cell {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border: 1px solid var(--rd-midnight-base);
+  margin: -1px 0 0 -1px;  /* collapse adjacent borders */
+  padding: 24px;
+  font-family: var(--rd-font-mono);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-dusk-06);
+  background: #FFFFFF;
+}
+.rd-logo-grid__headline {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 52px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--rd-midnight-base);
+  text-align: center;
+  margin: 0 0 64px;
+  max-width: 1200px;
+}
+
+/* ============================================================
+   BATCH 4 — Charts, timelines, process flow
+   ============================================================ */
+
+/* ---------- Financial / metrics grid (slide 35) ---------- */
+.rd-metrics {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--rd-font-sans);
+}
+.rd-metrics th,
+.rd-metrics td {
+  text-align: right;
+  padding: 18px 16px;
+  font-size: 16px;
+  line-height: 1.3;
+  border-bottom: 1px solid var(--rd-dusk-04);
+  color: var(--rd-midnight-base);
+  vertical-align: middle;
+}
+.rd-metrics th { font-weight: 400; color: var(--rd-dusk-07); font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+.rd-metrics tbody tr td:first-child { text-align: left; font-weight: 500; }
+.rd-metrics__num { font-size: 28px; font-weight: 500; letter-spacing: -0.01em; }
+.rd-metrics__delta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.rd-metrics__delta--up   { color: #00C17C; }   /* green */
+.rd-metrics__delta--down { color: var(--rd-hyper-05); }
+.rd-metrics__delta::before { content: "▶"; }
+.rd-metrics__delta--up::before { transform: rotate(-90deg); display: inline-block; }
+.rd-metrics__delta--down::before { transform: rotate(90deg); display: inline-block; }
+.rd-metrics__forecast { border-left: 1px dashed var(--rd-dusk-05); padding-left: 16px; }
+.rd-metrics thead th.rd-metrics__forecast-h { color: var(--rd-hyper-05); }
+
+/* ---------- Gantt chart (slide 37) ---------- */
+.rd-gantt { display: grid; grid-template-columns: 260px 1fr; gap: 0; width: 100%; height: 100%; align-items: stretch; }
+.rd-gantt__rows-labels { display: flex; flex-direction: column; }
+.rd-gantt__row-label {
+  font-family: var(--rd-font-sans);
+  font-size: 16px;
+  color: var(--rd-white);
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rd-dusk-07);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.rd-gantt__chart { position: relative; border-left: 1px solid var(--rd-dusk-07); }
+.rd-gantt__date-header { display: flex; border-bottom: 1px solid var(--rd-dusk-07); }
+.rd-gantt__date-header > span {
+  flex: 1;
+  font-family: var(--rd-font-sans);
+  font-size: 13px;
+  color: var(--rd-dusk-04);
+  padding: 14px 12px;
+  border-left: 1px solid var(--rd-dusk-07);
+  text-align: center;
+}
+.rd-gantt__date-header > span:first-child { border-left: 0; }
+.rd-gantt__row { position: relative; min-height: 48px; border-bottom: 1px solid var(--rd-dusk-07); display: flex; align-items: center; padding: 0 12px; }
+.rd-gantt__row::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(to right, transparent 0 calc(100% / 12), rgba(255,255,255,0.05) calc(100% / 12) calc(100% / 12 + 1px));
+  pointer-events: none;
+}
+.rd-gantt__bar {
+  position: relative;
+  height: 22px;
+  border-radius: 999px;
+  background: #C795E3;
+  z-index: 1;
+}
+.rd-gantt__bar--blue   { background: #80DBFF; }
+.rd-gantt__bar--yellow { background: #DCFF1E; }
+.rd-gantt__bar--purple { background: #C795E3; }
+.rd-gantt__milestone {
+  position: absolute;
+  width: 14px; height: 14px;
+  background: #B9C2C6;
+  transform: translate(-50%, -50%) rotate(45deg);
+  top: 50%;
+  z-index: 2;
+}
+.rd-gantt__legend {
+  position: absolute;
+  top: 80px;
+  right: 80px;
+  display: flex;
+  gap: 12px;
+  font-family: var(--rd-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.rd-gantt__legend .pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--rd-midnight-base);
+}
+.rd-gantt__legend .pill--purple { background: #C795E3; }
+.rd-gantt__legend .pill--blue   { background: #80DBFF; }
+.rd-gantt__legend .pill--yellow { background: #DCFF1E; }
+
+/* ---------- Stage / Swim-lane Timeline (slide 38) ---------- */
+.rd-stages { display: grid; gap: 24px; width: 100%; }
+.rd-stages__band {
+  display: flex;
+  width: 100%;
+  height: 64px;
+}
+.rd-stages__chev {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rd-font-sans);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--rd-white);
+  padding: 0 32px 0 48px;
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%, 24px 50%);
+  margin-left: -24px;
+}
+.rd-stages__chev:first-child {
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%);
+  margin-left: 0;
+}
+.rd-stages__chev:last-child {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 24px 50%);
+}
+.rd-stages__chev--dusk    { background: #163341; }
+.rd-stages__chev--dusk-30 { background: #B9C2C6; color: var(--rd-midnight-base); }
+.rd-stages__chev--purple  { background: #C795E3; color: var(--rd-midnight-base); }
+.rd-stages__chev--blue    { background: #80DBFF; color: var(--rd-midnight-base); }
+.rd-stages__chev--hyper   { background: #FF4438; }
+.rd-stages__columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.rd-stages__col h3 {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 22px;
+  margin: 0 0 12px;
+  color: inherit;
+}
+.rd-stages__col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1.45;
+  color: inherit;
+}
+.rd-stages__col li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 8px;
+}
+.rd-stages__col li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 16px;
+  height: 12px;
+  background-color: var(--rd-hyper-05);
+  -webkit-mask: url("../assets/arrow-right.svg") no-repeat center / contain;
+          mask: url("../assets/arrow-right.svg") no-repeat center / contain;
+}
+.theme-midnight .rd-stages__col li::before { background-color: #DCFF1E; }
+
+/* ---------- Chart slide with instructions (slide 41) ---------- */
+.rd-chart-split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; width: 100%; height: 100%; }
+.rd-chart-split__chart {
+  background: #F8F8F8;
+  border: 1px solid var(--rd-dusk-04);
+  border-radius: 8px;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rd-font-mono);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--rd-dusk-06);
+  min-height: 480px;
+}
+.rd-chart-split__instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-family: var(--rd-font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--rd-midnight-base);
+}
+.rd-chart-split__instructions ol {
+  margin: 0;
+  padding-left: 24px;
+}
+.rd-chart-split__instructions ol li { margin-bottom: 12px; }
+
+/* ============================================================
+   BATCH 5 — 4-column bullet list, split table + annotation
+   ============================================================ */
+
+/* ---------- 4-Column Bullet List (slide 36) ---------- */
+.rd-4col {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+  width: 100%;
+}
+.rd-4col__col {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.rd-4col__col h3 {
+  font-family: var(--rd-font-sans);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  margin: 0 0 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rd-midnight-base);
+  color: inherit;
+}
+.theme-midnight .rd-4col__col h3 { border-bottom-color: var(--rd-white); }
+.rd-4col__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--rd-font-sans);
+  font-size: 18px;
+  line-height: 1.45;
+  color: inherit;
+}
+.rd-4col__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.rd-4col__list li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rd-midnight-base);
+  flex-shrink: 0;
+  transform: translateY(-2px);
+}
+.theme-midnight .rd-4col__list li::before { background: #DCFF1E; }
+.rd-4col__new {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 6px 12px;
+  background: var(--rd-hyper-05);
+  color: var(--rd-white);
+  font-family: var(--rd-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  align-self: flex-start;
+}
+
+/* ---------- Split Table + Annotation (slide 40) ---------- */
+.rd-table-annot {
+  display: grid;
+  grid-template-columns: 65% 35%;
+  gap: 48px;
+  width: 100%;
+  align-items: start;
+}
+.rd-table-annot__notes {
+  font-family: var(--rd-font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--rd-midnight-base);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.rd-table-annot__notes p { margin: 0; }
+.rd-table-annot__notes strong { font-weight: 500; }
+
+/* ============================================================
+   ADDITIONAL SLIDE TYPES (extracted from PPTX template)
+   ============================================================ */
+
+/* ---------- Customer Portrait ----------
+   Photo on right, name + role + quote on left.
+   PPTX TITLE_2_2 (slides 18, 19). */
+.rd-portrait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.rd-portrait__copy {
+  background: #FFFFFF;
+  padding: 200px 80px 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.rd-portrait__eyebrow {
+  font-family: var(--rd-font-mono);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rd-hyper-05);
+  margin: 0 0 16px;
+}
+.rd-portrait__name {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--rd-midnight-base);
+  margin: 0 0 12px;
+}
+.rd-portrait__role {
+  font-family: var(--rd-font-mono);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-dusk-06);
+  margin: 0 0 32px;
+}
+.rd-portrait__quote {
+  font-family: var(--rd-font-sans);
+  font-size: 28px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--rd-midnight-base);
+  margin: 0;
+  max-width: 32ch;
+}
+.rd-portrait__quote::before { content: "“"; }
+.rd-portrait__photo {
+  background: var(--rd-dusk-04);
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-family: var(--rd-font-mono);
+  font-size: 18px;
+  color: var(--rd-dusk-06);
+  letter-spacing: 0.06em;
+}
+.rd-portrait--dark .rd-portrait__copy { background: var(--rd-midnight-base); }
+.rd-portrait--dark .rd-portrait__name { color: var(--rd-white); }
+.rd-portrait--dark .rd-portrait__role { color: var(--rd-dusk-04); }
+.rd-portrait--dark .rd-portrait__quote { color: var(--rd-white); }
+.rd-portrait--dark .rd-portrait__eyebrow { color: #DCFF1E; }
+
+/* ---------- 2-Column with Paragraph titles ----------
+   Each column has a small subhead above its body.
+   PPTX TITLE_AND_TWO_COLUMNS (slide 21). */
+.rd-2col-titled {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  width: 100%;
+}
+.rd-2col-titled__col h3 {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 0 0 16px;
+  color: inherit;
+}
+.rd-2col-titled__col p {
+  font-family: var(--rd-font-sans);
+  font-size: 22px;
+  line-height: 1.5;
+  margin: 0;
+  color: inherit;
+}
+
+/* ---------- Asymmetric 30 / 70 split ----------
+   Small title on left, body block on right.
+   PPTX TITLE_AND_BODY_1_2 (slide 30). */
+.rd-3070 {
+  display: grid;
+  grid-template-columns: 30% 70%;
+  gap: 64px;
+  width: 100%;
+  height: 100%;
+}
+.rd-3070__title {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 44px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: inherit;
+}
+.rd-3070__body {
+  font-family: var(--rd-font-sans);
+  font-size: 22px;
+  line-height: 1.55;
+  margin: 0;
+  color: inherit;
+}
+
+/* ---------- Stats + Pull Quote ----------
+   Three stat tiles on Dusk fills + supporting customer quote.
+   PPTX CUSTOM_1 (slide 35). */
+.rd-stat-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  width: 100%;
+}
+.rd-stat-quote__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+.rd-stat-quote__tile {
+  background: var(--rd-dusk-07);
+  color: var(--rd-white);
+  border-radius: 10px;
+  padding: 36px 32px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.rd-stat-quote__num {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--rd-yellow-05);
+  margin: 0 0 12px;
+}
+.rd-stat-quote__label {
+  font-family: var(--rd-font-sans);
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0;
+  color: var(--rd-white);
+}
+.rd-stat-quote__pull {
+  font-family: var(--rd-font-sans);
+  font-size: 30px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-align: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: inherit;
+}
+.rd-stat-quote__attribution {
+  font-family: var(--rd-font-mono);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--rd-dusk-06);
+  margin: 12px 0 0;
+}
+.rd-centered__title {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 24px;
+  max-width: 1400px;
+  color: inherit;
+}
+.rd-centered__subtitle {
+  font-family: var(--rd-font-sans);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.4;
+  max-width: 1100px;
+  margin: 0;
+  opacity: 0.86;
+  color: inherit;
+}
+
+/* ============================================================
+   Financial Tables — P&L, Conversion, Churn (slides 59–64)
+   ============================================================ */
+.rd-fin {
+  font-family: var(--rd-font-sans);
+  color: var(--rd-midnight-base);
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.rd-fin th,
+.rd-fin td {
+  padding: 11px 14px;
+  text-align: right;
+  vertical-align: middle;
+  font-weight: 400;
+}
+.rd-fin th:first-child,
+.rd-fin td:first-child {
+  text-align: left;
+  padding-left: 16px;
+}
+.rd-fin thead th {
+  font-weight: 500;
+  font-size: 22px;
+  border-bottom: 1.5px solid var(--rd-midnight-base);
+  padding-top: 18px;
+  padding-bottom: 14px;
+}
+.rd-fin thead th:first-child { font-weight: 500; }
+
+/* Row treatments */
+.rd-fin tr.--shade td {
+  background: #EEEEEE;
+}
+.rd-fin tr.--shade td,
+.rd-fin tr.--bold td {
+  font-weight: 500;
+}
+.rd-fin tr.--rule-top td {
+  border-top: 1.5px solid var(--rd-midnight-base);
+  padding-top: 18px;
+}
+.rd-fin tr.--rule-bot td {
+  border-bottom: 1.5px solid var(--rd-midnight-base);
+}
+.rd-fin tr.--spacer td { padding: 9px 14px; background: transparent; }
+.rd-fin td.--num-bold { font-weight: 500; }
+
+/* Compact variant (used on dense FY P&L) */
+.rd-fin.--compact th,
+.rd-fin.--compact td { padding: 4px 14px; font-size: 16px; }
+.rd-fin.--compact thead th { padding-top: 8px; padding-bottom: 6px; }
+.rd-fin.--compact tr.--spacer td { padding: 5px 14px; }
+
+/* Roomy-but-tidy variant — denser than default, larger than compact.
+   Used on sparse tables (e.g. Quarterly P&L) to avoid wasted space. */
+.rd-fin.--mid th,
+.rd-fin.--mid td { padding: 9px 14px; font-size: 21px; }
+.rd-fin.--mid thead th { padding-top: 12px; padding-bottom: 10px; }
+
+/* Dotted callout outline around a full row (A/B/C markers) */
+.rd-fin tr.--callout td {
+  background: #EEEEEE;
+  font-weight: 500;
+  border-top: 1.5px dotted var(--rd-midnight-base);
+  border-bottom: 1.5px dotted var(--rd-midnight-base);
+}
+.rd-fin tr.--callout td:first-child { border-left: 1.5px dotted var(--rd-midnight-base); }
+.rd-fin tr.--callout td:last-child  { border-right: 1.5px dotted var(--rd-midnight-base); }
+/* Row-anchored key marker: hangs in the table wrapper's left gutter so it
+   always lines up with its row regardless of row height. */
+.rd-fin__wrap { position: relative; padding-left: 52px; }
+.rd-fin td.--mark { position: relative; }
+.rd-fin td.--mark > .rd-keymark {
+  position: absolute;
+  left: -46px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.rd-fin.--compact td.--mark > .rd-keymark {
+  left: -44px;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+}
+
+/* Circular key marker (A/B/C…) */
+.rd-keymark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #DCFF1E;
+  color: var(--rd-midnight-base);
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.rd-keymark.--b { background: #80DBFF; }
+.rd-keymark.--c { background: #C795E3; }
+
+/* Dotted ring around a marker that sits on a callout row */
+.rd-keymark.--ring::after,
+.rd-fin tr.--callout td.--mark > .rd-keymark::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px dotted var(--rd-midnight-base);
+}
+
+/* Compact callout rows (FY P&L, slide 62) — render the highlight as a rounded
+   dotted PILL spanning the full row, with the left cap extended to wrap fully
+   around the A–F circle so the dot is contained inside the highlighted area.
+   (Slide 60's --mid callouts keep the rectangular box above.) */
+.rd-fin.--compact tr.--callout td {
+  background: transparent;
+  border-top: none;
+  border-bottom: none;
+  position: relative;
+  z-index: 1;
+}
+.rd-fin.--compact tr.--callout td:first-child { border-left: none; }
+.rd-fin.--compact tr.--callout td:last-child  { border-right: none; }
+.rd-fin.--compact tr.--callout td.--mark::before {
+  content: "";
+  position: absolute;
+  left: -47px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 875px;
+  height: 34px;
+  background: #EEEEEE;
+  border: 1.5px dotted var(--rd-midnight-base);
+  border-radius: 999px;
+  z-index: 0;
+  pointer-events: none;
+}
+/* The pill is the outline now — drop the separate dotted ring on the circle */
+.rd-fin.--compact tr.--callout td.--mark > .rd-keymark::after { display: none; }
+
+/* Mid callout rows (Quarterly P&L, slide 59) — same contained rounded PILL as
+   --compact (page 62), sized for the larger --mid rows so the A/B/C dot stays
+   inside the highlight instead of escaping into the gutter. */
+.rd-fin.--mid tr.--callout td {
+  background: transparent;
+  border-top: none;
+  border-bottom: none;
+  position: relative;
+  z-index: 1;
+}
+.rd-fin.--mid tr.--callout td:first-child { border-left: none; }
+.rd-fin.--mid tr.--callout td:last-child  { border-right: none; }
+.rd-fin.--mid tr.--callout td.--mark::before {
+  content: "";
+  position: absolute;
+  left: -50px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 878px;
+  height: 42px;
+  background: #EEEEEE;
+  border: 1.5px dotted var(--rd-midnight-base);
+  border-radius: 999px;
+  z-index: 0;
+  pointer-events: none;
+}
+.rd-fin.--mid tr.--callout td.--mark > .rd-keymark::after { display: none; }
+
+/* Highlighted cell group (slide 64) — colored dotted box around a span of
+   value cells, with the A/B marker straddling its left edge so the dot is
+   visually connected to the section it highlights. */
+/* Highlighted cell group (slide 64) — a rounded dotted PILL spanning the
+   highlighted value cells, drawn as an overlay from the start cell so the ends
+   can be fully rounded. The A/B marker sits on the pill's left cap. */
+.rd-fin tr.--hl-a > td,
+.rd-fin tr.--hl-b > td { position: relative; z-index: 1; }
+.rd-fin td.--hl-start::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--hl-w, 210px);
+  height: 34px;
+  border: 1.5px dotted var(--rd-midnight-base);
+  border-radius: 999px;
+  z-index: 0;
+  pointer-events: none;
+}
+.rd-fin tr.--hl-a td.--hl-start::before { background: rgba(220, 255, 30, 0.30); }
+.rd-fin tr.--hl-b td.--hl-start::before { background: rgba(128, 219, 255, 0.34); }
+/* keep the start cell's own value + marker above the pill overlay */
+.rd-fin .hlv { position: relative; z-index: 1; }
+.rd-fin td.--hl-start .hlv { position: relative; z-index: 1; }
+.rd-fin td.--hl-start > .rd-keymark {
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.rd-fin td.--hl-start > .rd-keymark.--ring::after { display: none; }
+
+/* Dotted column outline (Outlook column / Q2'25 Forecast column) */
+.rd-fin col.--outlook {
+  background: #F4F4F4;
+}
+.rd-fin td.--outlook,
+.rd-fin th.--outlook {
+  background: #F4F4F4;
+  border-left: 1.5px dotted var(--rd-midnight-base);
+  border-right: 1.5px dotted var(--rd-midnight-base);
+}
+.rd-fin tr:first-child th.--outlook,
+.rd-fin tr.--outlook-top td.--outlook { border-top: 1.5px dotted var(--rd-midnight-base); }
+.rd-fin tr.--outlook-bot td.--outlook { border-bottom: 1.5px dotted var(--rd-midnight-base); }
+
+/* Banner header cell that spans a group of columns */
+.rd-fin th.--banner {
+  background: #EEEEEE;
+  font-weight: 500;
+  font-size: 20px;
+  text-align: center;
+  border-bottom: 0;
+  padding: 12px 14px;
+}
+
+/* Footnotes */
+.rd-fin__note {
+  font-family: var(--rd-font-sans);
+  font-size: 14px;
+  color: #8995A0;
+  margin: 18px 0 0;
+  line-height: 1.5;
+}
+.rd-fin__note p { margin: 0; }
+
+/* Highlights / Lowlights blocks (slide 59) */
+.rd-hl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  font-family: var(--rd-font-sans);
+  color: var(--rd-midnight-base);
+}
+.rd-hl__header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 500;
+  font-size: 32px;
+  margin: 0 0 4px;
+}
+.rd-hl__tri {
+  width: 0; height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+}
+.rd-hl__tri.--up   { border-bottom: 18px solid #4FB58A; }
+.rd-hl__tri.--down { border-top:    18px solid #FF7066; }
+.rd-hl__item h4 {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+.rd-hl__item p {
+  font-family: var(--rd-font-sans);
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 0;
+}
+.rd-hl__divider {
+  grid-column: 1 / -1;
+  border: 0;
+  border-top: 1.5px dotted var(--rd-midnight-base);
+  margin: 8px 0;
+}
+
+/* Key list (A/B/C card column on slides 60, 63) */
+.rd-keylist {
+  font-family: var(--rd-font-sans);
+  color: var(--rd-midnight-base);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.rd-keylist__item h3 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+.rd-keylist__item p {
+  font-family: var(--rd-font-sans);
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 56ch;
+}
+.rd-keylist.--dense { gap: 14px; }
+.rd-keylist.--dense .rd-keylist__item h3 { font-size: 22px; margin-bottom: 4px; }
+.rd-keylist.--dense .rd-keylist__item p  { font-size: 17px; line-height: 1.4; }
+
+/* Liquidity timeline (slide 64) */
+.rd-liq h3 {
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 26px;
+  margin: 0 0 16px;
+  color: var(--rd-midnight-base);
+}
+.rd-liq__item { margin-bottom: 28px; }
+.rd-liq__item:last-child { margin-bottom: 0; }
+.rd-liq__item h4 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 24px;
+  margin: 0 0 10px;
+  color: var(--rd-midnight-base);
+}
+.rd-liq__item p,
+.rd-liq__item li {
+  font-family: var(--rd-font-sans);
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--rd-midnight-base);
+  margin: 0;
+}
+.rd-liq__item ul {
+  list-style: disc;
+  padding-left: 22px;
+  margin: 8px 0 0;
+}
+.rd-liq__item ul li { margin: 2px 0; }
+
+/* ============================================================
+   SLIDE TYPE — CUSTOMER CASE STUDY (split: white left / midnight right)
+   ============================================================ */
+.rd-case__left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 912px;
+  height: 100%;
+}
+.rd-case__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1008px;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--rd-midnight-base);
+  color: #FFFFFF;
+  padding: 104px 80px 150px 80px;
+  display: grid;
+  grid-template-columns: 176px 1fr;
+  column-gap: 40px;
+  row-gap: 52px;
+  align-content: start;
+}
+/* customer logo placeholder */
+.rd-case__logo {
+  position: absolute;
+  top: 96px;
+  left: 80px;
+  width: 320px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--rd-dusk-04);
+  font-family: var(--rd-font-mono);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-dusk-06);
+  text-align: center;
+}
+.rd-case__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.rd-case__title {
+  position: absolute;
+  top: 268px;
+  left: 80px;
+  width: 720px;
+  margin: 0;
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 48px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--rd-midnight-base);
+}
+.rd-case__desc {
+  position: absolute;
+  top: 384px;
+  left: 80px;
+  width: 716px;
+  margin: 0;
+  font-family: var(--rd-font-sans);
+  font-size: 28px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--rd-dusk-07);
+}
+/* bottom band: meta facts + QR */
+.rd-case__foot {
+  position: absolute;
+  left: 80px;
+  bottom: 132px;
+  display: flex;
+  align-items: flex-end;
+  gap: 72px;
+}
+.rd-case__meta {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 40px;
+  row-gap: 14px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.rd-case__meta dt {
+  font-weight: 500;
+  color: var(--rd-midnight-base);
+}
+.rd-case__meta dd {
+  margin: 0;
+  color: var(--rd-dusk-07);
+}
+.rd-case__qr {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rd-case__qr-box {
+  width: 150px;
+  height: 150px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 1px dashed var(--rd-dusk-04);
+  font-family: var(--rd-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rd-dusk-06);
+}
+.rd-case__qr-box img { width: 100%; height: 100%; object-fit: contain; }
+.rd-case__qr-cap {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--rd-midnight-base);
+}
+/* right panel rows */
+.rd-case__label {
+  margin: 0;
+  font-family: var(--rd-font-sans);
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+  padding-top: 2px;
+}
+.rd-case__text {
+  margin: 0;
+  font-family: var(--rd-font-sans);
+  font-size: 26px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+}
+.rd-case__results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.rd-case__card {
+  background: #11262F;
+  border: 2px solid var(--rd-yellow-05);
+  border-radius: 10px;
+  padding: 26px 30px;
+  font-family: var(--rd-font-sans);
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+}
+.rd-case__card strong { color: var(--rd-yellow-05); font-weight: 500; }
+
+/* ============================================================
+   CHARTS — data-viz slide family (Redis chart spec)
+   Thin solid gridlines, grey chart subtitle, top legend,
+   Space Grotesk labels. Series palette: Red / Midnight / Sky / Purple / Yellow.
+   Each slide holds one <svg viewBox="0 0 1760 640"> drawn against the
+   shared plot box: x 130→1710, y 30→564 (x-axis at 564).
+   ============================================================ */
+.rdc { position: absolute; left: 80px; right: 80px; top: 232px; bottom: 128px; display: flex; flex-direction: column; }
+.rdc__sub { margin: 0 0 6px; font-family: var(--rd-font-sans); font-weight: 500; font-size: 30px; letter-spacing: -0.01em; color: var(--rd-dusk-05); }
+.rdc__legend { display: flex; justify-content: center; gap: 48px; margin-bottom: 4px; }
+.rdc__leg { display: flex; align-items: center; gap: 12px; font-size: 26px; color: var(--rd-midnight-base); white-space: nowrap; }
+.theme-midnight .rdc__leg { color: #FFFFFF; }
+.rdc__sw { width: 22px; height: 22px; border-radius: 5px; flex-shrink: 0; }
+.rdc__sw.--line { width: 30px; height: 8px; border-radius: 4px; }
+.rdc__svg { flex: 1; min-height: 0; width: 100%; display: block; }
+/* svg primitives */
+.rdc-grid line { stroke: #E6E6E6; stroke-width: 1.5; }
+.theme-midnight .rdc-grid line { stroke: #2D4754; }
+.rdc-axis { stroke: var(--rd-midnight-base); stroke-width: 2; }
+.theme-midnight .rdc-axis { stroke: #5C707A; }
+.rdc-ax { font-family: var(--rd-font-sans); font-size: 24px; fill: var(--rd-midnight-base); }
+.theme-midnight .rdc-ax { fill: #B9C2C6; }
+.rdc-axtitle { font-family: var(--rd-font-sans); font-size: 22px; fill: var(--rd-dusk-06); }
+.rdc-xlab { font-family: var(--rd-font-sans); font-size: 24px; fill: var(--rd-midnight-base); }
+.theme-midnight .rdc-xlab { fill: #FFFFFF; }
+.rdc-vlab { font-family: var(--rd-font-sans); font-size: 22px; font-weight: 500; fill: #FFFFFF; }
+/* doughnut */
+.rdc-dlabel { font-family: var(--rd-font-sans); font-size: 26px; fill: var(--rd-midnight-base); }
+.theme-midnight .rdc-dlabel { fill: #FFFFFF; }
+.rdc-dpct { font-family: var(--rd-font-sans); font-size: 22px; fill: var(--rd-dusk-06); }
+.rdc-lead { stroke: var(--rd-dusk-05); stroke-width: 1.5; fill: none; }
+.rdc-dot { fill: var(--rd-dusk-05); }
+
+/* ============================================================
+   CHART EXTRAS — cycle, venn, pie callouts, six-up donuts,
+   alt-color mini charts (slides 79–84)
+   ============================================================ */
+
+/* ---- Diagram split: dark aside + white stage (cycle, venn, pie) ---- */
+.rd-dsplit { position: absolute; inset: 0; display: grid; grid-template-columns: 720px 1fr; }
+.rd-dsplit__aside {
+  background: var(--rd-midnight-base); color: #FFFFFF;
+  padding: 110px 80px 150px; display: flex; flex-direction: column;
+}
+.rd-dsplit__aside h2 {
+  font-family: var(--rd-font-sans); font-weight: 500; font-size: 64px;
+  line-height: 1.04; letter-spacing: -0.02em; margin: 0;
+}
+.rd-dsplit__lead {
+  font-family: var(--rd-font-sans); font-size: 30px; line-height: 1.42;
+  margin: 56px 0 0; max-width: 540px; color: #FFFFFF; opacity: .9;
+}
+.rd-dsplit__src {
+  margin-top: auto; font-family: var(--rd-font-sans); font-size: 18px;
+  line-height: 1.5; color: var(--rd-dusk-04);
+}
+.rd-dsplit__stage { position: relative; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+/* footer treatment on these split chart slides */
+.rd-slide.is-dsplit .rd-slide__footer-num { color: var(--rd-midnight-base); }
+.rd-slide.is-dsplit .rd-slide__footer-left { color: #FFFFFF; }
+.rd-slide.is-dsplit .rd-slide__footer-left::before { display: none; }
+.rd-slide.is-dsplit .rd-slide__footer img { visibility: visible; filter: brightness(0) invert(1); }
+
+/* ---- Segmented cycle ---- */
+.rd-cycle {
+  display: grid; grid-template-columns: 250px 1fr 250px; align-items: center;
+  gap: 30px; width: 100%; height: 100%; padding: 70px 64px 90px; box-sizing: border-box;
+}
+.rd-cycle__col { display: flex; flex-direction: column; justify-content: space-between; height: 600px; }
+.rd-cyc-item { display: grid; grid-template-columns: auto 1.5px 1fr; gap: 22px; align-items: center; }
+.rd-cyc-num { font-family: var(--rd-font-sans); font-weight: 300; font-size: 64px; line-height: 1; color: var(--rd-midnight-base); }
+.rd-cyc-rule { align-self: stretch; background: var(--rd-dusk-04); }
+.rd-cyc-item p { font-family: var(--rd-font-sans); font-size: 24px; line-height: 1.3; margin: 0; color: var(--rd-dusk-07); }
+.rd-cycle__ring { display: flex; align-items: center; justify-content: center; }
+.rd-cycle__ring svg { width: 440px; height: 440px; }
+.rd-cyc-arrow { fill: none; stroke: var(--rd-hyper-05); stroke-width: 9; stroke-linecap: butt; }
+.rd-cyc-head { fill: var(--rd-hyper-05); }
+
+/* ---- Venn diagram ---- */
+.rd-venn svg { width: 820px; height: 660px; }
+.rd-venn circle { fill: none; stroke-width: 2.5; }
+.rd-venn .--t { stroke: var(--rd-midnight-base); }
+.rd-venn .--r { stroke: var(--rd-hyper-05); }
+.rd-venn .--b { stroke: var(--rd-blue-03); }
+.rd-venn text { font-family: var(--rd-font-sans); font-size: 36px; fill: var(--rd-midnight-base); }
+
+/* ---- Pie / donut with caption (2-up) ---- */
+.rd-pies { display: flex; gap: 130px; align-items: flex-start; justify-content: center; }
+.rd-pie { display: flex; flex-direction: column; align-items: center; }
+.rd-pie__ring { position: relative; width: 340px; height: 340px; }
+.rd-pie__ring svg { width: 100%; height: 100%; display: block; }
+.rd-pie__pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--rd-font-sans); font-weight: 400; font-size: 76px; color: var(--rd-midnight-base); }
+.rd-pie__stem { width: 1.5px; height: 86px; background: var(--rd-dusk-05); margin: 8px 0 18px; }
+.rd-pie__cap { text-align: center; font-family: var(--rd-font-sans); font-size: 27px; line-height: 1.35; color: var(--rd-midnight-base); }
+.rd-pie-track { fill: none; stroke: var(--rd-dusk-02); }
+
+/* ---- Six-up donuts ---- */
+.rd-sixd { position: absolute; top: 196px; left: 540px; right: 80px; bottom: 150px;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 28px 56px; }
+.rd-sixd__cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+.rd-sixd__title { font-family: var(--rd-font-sans); font-size: 26px; color: inherit; }
+.rd-sixd__ring { position: relative; width: 232px; height: 232px; }
+.rd-sixd__ring svg { width: 100%; height: 100%; display: block; }
+.rd-sixd__pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--rd-font-sans); font-weight: 500; font-size: 48px; color: inherit; }
+.rd-sixd-note { position: absolute; top: 330px; left: 80px; width: 380px;
+  font-family: var(--rd-font-sans); font-size: 30px; line-height: 1.4; color: inherit; }
+.rd-sixd-note p { margin: 0 0 28px; }
+.rd-donut-track { fill: none; stroke: var(--rd-dusk-02); }
+.theme-midnight .rd-donut-track { stroke: #16323F; }
+
+/* ---- Alt-color mini charts (3-up) ---- */
+.rd-altc { position: absolute; top: 236px; left: 80px; right: 80px; bottom: 110px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; }
+.rd-altc__col { display: flex; flex-direction: column; min-width: 0; }
+.rd-altc__h { font-family: var(--rd-font-sans); font-weight: 500; font-size: 34px; color: var(--rd-midnight-base); margin: 0 0 22px; letter-spacing: -0.01em; }
+.rd-altc__svg { flex: 1; min-height: 0; width: 100%; display: block; }
+.rdc-hl { fill: none; stroke: var(--rd-dusk-06); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.rdc-dval { font-family: var(--rd-font-sans); font-size: 21px; fill: var(--rd-midnight-base); }
+.rdc-dval-w { font-family: var(--rd-font-sans); font-size: 21px; font-weight: 500; fill: #FFFFFF; }
