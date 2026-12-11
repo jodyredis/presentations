@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Redis Iris - discovery quick reference</title>
+<link rel="icon" href="brand/assets/redis-mark.svg" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="brand/styles/tokens.css" />
+<style>
+  /* Two A4 pages. Light theme so it prints cleanly; companion to redis-iris-enablement-v2.html */
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: var(--rd-dusk-02); font: 400 9.4pt/1.35 var(--rd-font-sans); color: var(--rd-midnight-02); }
+  .page { width: 210mm; height: 297mm; margin: 8mm auto; padding: 9mm 12mm 7mm; background: var(--rd-white); display: flex; flex-direction: column; gap: 3.3mm; overflow: hidden; page-break-after: always; }
+  @media print { body { background: none; } .page { margin: 0; } }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 8mm; padding-bottom: 3mm; border-bottom: 2px solid var(--rd-hyper-05); }
+  header img { height: 7mm; }
+  h1 { margin: 0; font-weight: 500; font-size: 19pt; line-height: 1.1; letter-spacing: -.01em; }
+  h1 span { color: var(--rd-hyper-05); }
+  header p { margin: .6mm 0 0; font-size: 9.4pt; color: var(--rd-dusk-06); }
+  .tagline { text-align: right; font: 400 7.4pt/1.4 var(--rd-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--rd-dusk-06); }
+
+  h2 { margin: 0 0 1.8mm; font: 400 7.6pt var(--rd-font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--rd-hyper-06); display: flex; align-items: center; gap: 2mm; }
+  h2 i { font-style: normal; display: inline-grid; place-items: center; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: var(--rd-midnight-02); color: var(--rd-white); font-size: 7pt; letter-spacing: 0; }
+  h2 small { margin-left: auto; font-size: 7pt; letter-spacing: .04em; text-transform: none; color: var(--rd-dusk-06); }
+  b { font-weight: 500; }
+  ul { margin: 0; padding-left: 4mm; } li { margin-bottom: .5mm; }
+
+  .box { border: 1px solid var(--rd-dusk-03); border-radius: 2.5mm; padding: 2.4mm 3.2mm; font-size: 8.7pt; }
+  .box.dark { background: var(--rd-midnight-02); border-color: var(--rd-midnight-02); color: var(--rd-white); }
+  .box.dark h2 { color: var(--rd-hyper-04); } .box.dark h2 i { background: var(--rd-hyper-05); }
+  .box.tint { background: var(--rd-hyper-01); border-color: var(--rd-hyper-03); }
+  .cols { display: grid; gap: 4mm; }
+  .q { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm 5mm; }
+  .q div { padding-left: 2.6mm; border-left: 2px solid var(--rd-hyper-05); }
+  .q b { display: block; font-size: 9.8pt; line-height: 1.25; }
+  .q span { font-size: 8.3pt; color: var(--rd-dusk-06); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font: 400 6.8pt var(--rd-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--rd-dusk-06); padding: 0 2.4mm 1.2mm 0; }
+  td { vertical-align: top; padding: 1.25mm 2.4mm 1.25mm 0; border-top: 1px solid var(--rd-dusk-03); font-size: 8.7pt; line-height: 1.3; }
+  td:last-child, th:last-child { padding-right: 0; }
+  td.c { white-space: nowrap; font-weight: 500; font-size: 9.4pt; }
+  td.c::before { content: ""; display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: .7mm; margin-right: 1.6mm; background: var(--sw); border: 1px solid var(--rd-midnight-02); vertical-align: -.2mm; }
+  .beta { display: inline-block; margin-left: 1mm; padding: 0 1.4mm; border: 1px solid var(--rd-dusk-06); border-radius: 99px; font: 400 6pt/1.5 var(--rd-font-mono); letter-spacing: .08em; color: var(--rd-dusk-06); vertical-align: .3mm; }
+  td.say { color: var(--rd-dusk-06); } td.ask { font-weight: 500; }
+
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6mm; }
+  .flow div { padding: 1.8mm 2.2mm; border: 1px solid var(--rd-dusk-03); border-radius: 1.8mm; font-size: 8pt; line-height: 1.25; color: var(--rd-dusk-06); }
+  .flow b { display: block; font-size: 8.8pt; color: var(--rd-midnight-02); }
+  .flow .m { border-color: var(--rd-hyper-05); background: var(--rd-hyper-01); }
+  .big { font-size: 10.8pt; line-height: 1.3; font-weight: 500; margin: 0; }
+  .obj td { font-size: 8.4pt; padding-top: 1.05mm; padding-bottom: 1.05mm; } .obj td:first-child { width: 31%; font-weight: 500; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; gap: 6mm; font: 400 6.6pt/1.4 var(--rd-font-mono); letter-spacing: .04em; color: var(--rd-dusk-05); }
+  .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .proof b { font-size: 15pt; line-height: 1; display: block; } .proof span { font-size: 8pt; color: var(--rd-dusk-06); }
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1 · RUN THE CALL ===================== -->
+<section class="page">
+  <header>
+    <div><h1>Redis Iris discovery<span>.</span> Quick reference</h1><p>Six composable context services for AI agents. Not an orchestrator: most customers use one to three.</p></div>
+    <div class="tagline"><img src="brand/assets/redis-logo.svg" alt="Redis"><br>Internal · page 1 of 2 · run the call</div>
+  </header>
+
+  <div>
+    <h2><i>1</i>Open: understand what they run <small>Ask these before you name a capability.</small></h2>
+    <div class="q">
+      <div><b>“What are you running in production today?”</b><span>Live workload or pilot? Application team or platform team?</span></div>
+      <div><b>“Are your agents customer-facing or internal?”</b><span>Customer-facing: approved answers, speed, audit. Internal: data access.</span></div>
+      <div><b>“Are they interactive or headless?”</b><span>Chat and voice: latency, memory, dropped connections. Background: cost per task, tracing.</span></div>
+      <div><b>“What do they do? Walk me through one turn.”</b><span>Map each step to route, recall, retrieve, record. Note where it gets vague.</span></div>
+      <div><b>“Which framework or harness, and where does the data live?”</b><span>Listen for a vector database, a cache, a memory table, and Redis.</span></div>
+      <div><b>“Which turn goes wrong most, and what does that cost?”</b><span>This is the failed turn you diagnose next.</span></div>
+    </div>
+  </div>
+
+  <div>
+    <h2><i>2</i>Diagnose: from the symptom to one capability <small>Memory is the usual place to start.</small></h2>
+    <table>
+      <tr><th>When they say</th><th>Evaluate</th><th>Ask</th><th>Prove it with</th></tr>
+      <tr><td class="say">“Users have to repeat themselves, and prompts grow every turn.”</td><td class="c" style="--sw: var(--rd-yellow-05)">Agent Memory</td><td class="ask">“What does a returning user have to tell your agent again?”</td><td>Recall across sessions. Prompt tokens per turn.</td></tr>
+      <tr><td class="say">“Same question, different answer. Compliance won’t sign off.”</td><td class="c" style="--sw: var(--rd-purple-04)">Agent Playbooks</td><td class="ask">“Which answers must use wording your business has approved?”</td><td>Approved-answer accuracy. Share of turns with no model call.</td></tr>
+      <tr><td class="say">“Security won’t let the agent near the database.”</td><td class="c" style="--sw: var(--rd-hyper-04)">Context Gateway</td><td class="ask">“How does your agent reach customer data today, and who signed off on that?”</td><td>Tools exposed with no database credentials in the agent.</td></tr>
+      <tr><td class="say">“It picks the wrong tool, and a model call decides every message.”</td><td class="c" style="--sw: var(--rd-blue-03)">Intent Router</td><td class="ask">“How does your agent decide what to do with a message, and what happens when it picks wrong?”</td><td>Routing accuracy on real messages. Sell guardrails, not cost.</td></tr>
+      <tr><td class="say">“Nobody can tell us why that answer was wrong.”</td><td class="c" style="--sw: var(--rd-dusk-04)">Lens <span class="beta">BETA</span></td><td class="ask">“When your agent gives a wrong answer, how long does it take to find out why?”</td><td>Time to find the cause of one bad turn.</td></tr>
+      <tr><td class="say">“Long answers restart when the connection drops.”</td><td class="c" style="--sw: var(--rd-purple-03)">Agent Mesh <span class="beta">BETA</span></td><td class="ask">“What happens to a long answer when the user’s connection drops?”</td><td>Recovery after a disconnect. Duplicate model calls.</td></tr>
+    </table>
+  </div>
+
+  <div>
+    <h2><i>3</i>Explain: where Iris sits <small>Around the model call. They keep their framework, runtime and model.</small></h2>
+    <div class="flow">
+      <div><b>Route</b>Intent Router matches the message to an intent. No model call.</div>
+      <div><b>Recall</b>Playbooks and Memory: approved answer, and what is known about the user.</div>
+      <div><b>Retrieve</b>Context Gateway: live data and tools through one MCP endpoint.</div>
+      <div class="m"><b>Their model</b>Decides or writes. Skipped when an approved answer fits.</div>
+      <div><b>Record</b>Saves the turn, extracts facts, proposes new answers for review.</div>
+    </div>
+  </div>
+
+  <div class="cols" style="grid-template-columns: 1fr 1fr 1.15fr;">
+    <div class="box"><h2>Green flags</h2><ul><li>An agent in production, or a launch date</li><li>An LLM bill or latency someone complains about</li><li>Redis already in the estate, open source included</li><li>A platform team choosing a standard</li><li>Regulated answers or sensitive data</li></ul></div>
+    <div class="box"><h2>Red flags</h2><ul><li>Still exploring, with no named workflow</li><li>Nobody owns the agent platform</li><li>No outcome they will measure</li><li>Happy with one cloud’s built-in memory</li></ul></div>
+    <div class="box dark"><h2><i>4</i>Close: one next step</h2><p class="big">A technical deep dive on one failed turn, with your solution architect.</p><p style="margin: 1.6mm 0 0; color: var(--rd-dusk-03)">One workflow, one named owner, one measurable outcome, written down before work starts. “Bring one real conversation that went wrong.”</p></div>
+  </div>
+
+  <div class="foot"><span>Companion to the “Iris – Foundations to Discovery” deck · December 2026</span><span>Questions: #ask-iris · Flockjay: Redis Iris page, Field Guide, discovery roleplay</span></div>
+</section>
+
+<!-- ===================== PAGE 2 · WHEN THEY PUSH BACK ===================== -->
+<section class="page">
+  <header>
+    <div><h1>When they push back<span>.</span></h1><p>Short answers. Offer an engineer-to-engineer follow-up for anything deeper.</p></div>
+    <div class="tagline"><img src="brand/assets/redis-logo.svg" alt="Redis"><br>Internal · page 2 of 2 · objections and proof</div>
+  </header>
+
+  <div class="cols" style="grid-template-columns: 1.25fr 1fr;">
+    <div class="box tint"><h2>Before you answer</h2><p class="big">Concede what’s true. Then ask: “It sounds like it’s working, so what’s the gap between where it is and where you want it to be?”</p></div>
+    <div class="box"><h2>True, so say it</h2><ul><li>Iris is not a workflow engine or orchestrator.</li><li>Routing alone is rarely the main cost saving.</li><li>Identifying a user across agents is unsolved industry-wide.</li><li>Lens and Agent Mesh are beta. Validate, don’t commit.</li></ul></div>
+  </div>
+
+  <div>
+    <h2>Objections</h2>
+    <table class="obj">
+      <tr><th>They say</th><th>You say</th></tr>
+      <tr><td>“Is it ready for production?”</td><td>Four capabilities have been generally available since November 4, 2026, on Redis Cloud or self-managed. Lens and Agent Mesh are in beta.</td></tr>
+      <tr><td>“We’re on AWS. AgentCore covers this.”</td><td>Ask why they run more than one cloud. Keep AgentCore as the runtime; its memory and gateway are AWS only. Iris runs in every cloud and on-prem.</td></tr>
+      <tr><td>“We already have a vector database.”</td><td>Search is one context job of many. Intent, memory, approved answers and governed data access are still on them.</td></tr>
+      <tr><td>“We already use Elastic for this.”</td><td>Elastic is retrieval over vector search. Approved answers, intent routing and agent memory are not in it.</td></tr>
+      <tr><td>“We already run an MCP gateway.”</td><td>They overlap. Context Gateway can replace it or sit beside it. The difference is cached tool results and hot data close to the agent.</td></tr>
+      <tr><td>“Do we have to copy our data into Redis?”</td><td>No. The gateway proxies the MCP servers they already run. Copy only the hot data that needs millisecond reads.</td></tr>
+      <tr><td>“Will the agent touch our raw data?”</td><td>It calls defined tools through one MCP endpoint, so the model never writes its own SQL and holds no database credentials.</td></tr>
+      <tr><td>“We can’t lock context into one vendor.”</td><td>Context and memory live in their own Redis, in any cloud or on-prem. The new industry group on portable context leaves memory inside each platform.</td></tr>
+      <tr><td>“Is it a workflow engine?”</td><td>No, on purpose. Composable context services that sit under LangChain, LangGraph, n8n or their own harness. No rewrite.</td></tr>
+      <tr><td>“We’ll build it ourselves.”</td><td>Many already do, on Redis. Iris packages the pattern teams keep rebuilding. Ask who owns that code today.</td></tr>
+      <tr><td>“Context windows keep getting bigger.”</td><td>Bigger isn’t better: more tokens is slower and costlier, and accuracy falls as input grows.</td></tr>
+      <tr><td>“What does it cost?”</td><td>Give the model, not a number. Collect sizing inputs, bring a cost model to the second meeting, confirm with deal desk.</td></tr>
+    </table>
+  </div>
+
+  <div class="cols" style="grid-template-columns: 1fr 1fr;">
+    <div class="box"><h2>Why now <small>Say what each one measures.</small></h2><ul>
+      <li><b>&gt;40%</b> of agentic AI projects will be cancelled by end of 2027. A forecast. <span style="color: var(--rd-dusk-06)">Gartner, June 2025</span></li>
+      <li><b>~95%</b> of generative AI pilots showed no measurable profit impact; tools don’t retain context. <span style="color: var(--rd-dusk-06)">MIT NANDA, 2025</span></li>
+      <li><b>2%</b> say their agents reliably work across systems; 98% say context is very important. <span style="color: var(--rd-dusk-06)">Redis, 2026</span></li>
+      <li><b>43%</b> of developers building agents use Redis for memory and data storage. <span style="color: var(--rd-dusk-06)">Stack Overflow, 2025</span></li></ul></div>
+    <div class="box"><h2>Customer proof <small>Answer reuse (Playbooks), not the whole platform.</small></h2>
+      <div class="proof">
+        <div><b>70%</b><span>cache hit rate, 4x faster answers. Mangoes.ai</span></div>
+        <div><b>~90%</b><span>platform cost reduction, sub-100 ms P95. Vizio</span></div>
+        <div><b>&gt;35%</b><span>lower LLM costs. Large AWS customer</span></div>
+      </div>
+      <p style="margin: 2mm 0 0; font-size: 8pt; color: var(--rd-dusk-06)">Check wording and reference status on the Flockjay Redis Iris page before quoting.</p></div>
+  </div>
+
+  <div class="foot"><span>Pricing: Iris pricing enablement deck and calculator. Do not quote from this sheet.</span><span>Internal use only · not for customers</span></div>
+</section>
+</body>
+</html>
