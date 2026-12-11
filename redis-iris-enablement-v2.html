@@ -617,10 +617,10 @@
     <div class="eco-l " style="top:434px;left:30px;width:1120px;height:112px;--tick:70px;"><div class="eco-k"><b>Agent runtimes</b><em>where the agent runs</em></div><div class="pills"><span>Amazon Bedrock AgentCore</span><span>Google Vertex AI Agent Engine</span><span>Azure AI Foundry Agent Service</span></div></div>
     <div class="eco-l base" style="top:566px;left:0px;width:1180px;height:112px;--tick:40px;"><div class="eco-k"><b>Models and data</b><em>already in place</em></div><div class="pills"><span>Any LLM</span><span>Redis</span><span>Your databases</span><span>Business APIs</span></div></div>
     <div class="eco-rail" style="top:94px;height:584px"><span>MCP and A2A · the plugs between layers</span></div>
-    <div class="eco-l iris" data-build style="top:244px;left:45px;width:1090px;height:170px;--tick:85px;"><div class="eco-k"><b>Redis Iris</b><em>the context layer</em></div><div class="pills"><span>Agent Memory<small>memory</small></span><span>Agent Playbooks<small>approved answers</small></span><span>Context Gateway<small>governed data access</small></span><span>Intent Router<small>speed</small></span><span>Lens<small>debugging · beta</small></span><span>Agent Mesh<small>resilience · beta</small></span></div></div>
+    <div class="eco-l iris" data-build style="top:244px;left:45px;width:1090px;height:170px;--tick:85px;"><div class="eco-k"><b>Redis Iris</b><em>the context layer</em></div><div class="pills"><span>Agent Memory<small>memory</small></span><span>Agent Playbooks<small>approved answers</small></span><span>Context Gateway<small>governed data access</small></span><span>Intent Router<small>routing and guardrails</small></span><span>Lens<small>debugging · beta</small></span><span>Agent Mesh<small>resilience · beta</small></span></div></div>
     <div class="eco-key"><span class="s">Comes with the stack</span><span class="i">Redis Iris</span></div>
     <div class="eco-call" data-build style="top:244px;height:170px"><ul><li>Keep their framework.</li><li>Data stays in their Redis.</li><li>Cloud or self-managed.</li></ul></div>
-    <p class="eco-note" data-build style="top:450px">Not a new stack — the Redis they already trust, made agent-ready.</p>
+    <p class="eco-note" data-build style="top:450px">Six composable services on the Redis they trust. Not an orchestrator: most customers use one to three.</p>
   </div>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
 </section>
@@ -682,7 +682,7 @@
   <p class="rd-slide__eyebrow eyebrow-top">Six capabilities · six moments</p>
   <h2 class="rd-slide__title">Each capability earns its place in the conversation.</h2>
   <div class="map" style="--cols:250px 96px 1.15fr 1fr 330px; top:200px; grid-template-rows: 36px repeat(6, 1fr);"><div class="h"><span>Capability</span><span>Status</span><span>Moment in Jane’s conversation</span><span>What to remember</span><span>Where it runs</span></div><div><b>Intent Router</b><span class="tag">GA</span><span>Jane asks “What’s my balance?” The router returns the matching intent and its target.</span><span class="w">The application decides what to call. No model call to route.</span><span>Redis Cloud · self-managed on Kubernetes</span></div><div><b>Agent Memory</b><span class="tag">GA</span><span>Checking is her usual account. The app recalls that from an earlier session.</span><span class="w">Memory carries context across sessions. The balance still comes from the bank.</span><span>Redis Cloud · confirm self-managed</span></div><div><b>Context Gateway</b><span class="tag">GA</span><span>The agent uses a permitted tool to look up her live balance.</span><span class="w">One governed way to reach enterprise tools and data.</span><span>Redis Cloud · self-managed</span></div><div><b>Agent Playbooks</b><span class="tag">GA</span><span>“How do I dispute a charge?” returns the bank’s approved answer.</span><span class="w">Live data and approved policy come from different sources.</span><span>Redis Cloud · self-managed on Kubernetes</span></div><div><b>Lens</b><span class="tag b">BETA</span><span>Jane reports a wrong fee answer. The team opens the trace for that turn.</span><span class="w">It shows what context reached the model.</span><span>Beta · confirm availability</span></div><div><b>Agent Mesh</b><span class="tag b">BETA</span><span>A long summary is streaming when her connection drops. It resumes on reconnect.</span><span class="w">Resumable delivery, backed by Redis Streams.</span><span>Python SDK · Redis 8.6.2+ · not yet qualified on Redis Cloud</span></div></div>
-  <span class="note">GA since November 4, 2026 · availability per redis.io docs, December 2026 · confirm per deal in #ask-iris</span>
+  <span class="note">Most customers use one to three · GA since November 4, 2026 · availability per redis.io docs, December 2026 · confirm per deal in #ask-iris</span>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
 </section>
 
@@ -740,11 +740,11 @@
   <h2 class="rd-slide__title">First, understand what they run.</h2>
   <p class="rd-slide__subtitle">Six opening questions. Ask them before you name a capability.</p>
   <div class="grid obj obj6 fq" style="grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr;">
-    <div class="card"><span class="k">01 · In production</span><h3>“What are you running in production today?”</h3><p>Separates a live workload from a pilot. Follow with volume and the next launch date.</p></div>
+    <div class="card"><span class="k">01 · In production</span><h3>“What are you running in production today?”</h3><p>Separates a live workload from a pilot. Ask whether you are talking to the application team or the platform team.</p></div>
     <div class="card"><span class="k">02 · Audience</span><h3>“Are your agents customer-facing or internal?”</h3><p>Customer-facing raises the bar on approved answers, speed and audit. Internal is about data access.</p></div>
     <div class="card"><span class="k">03 · Interaction</span><h3>“Are they interactive or headless?”</h3><p>Chat and voice care about latency, memory and dropped connections. Background agents care about cost per task and tracing.</p></div>
     <div class="card"><span class="k">04 · The work</span><h3>“What do they do? Walk me through one turn.”</h3><p>Map each step to route, recall, retrieve, record. Note where the story gets vague.</p></div>
-    <div class="card"><span class="k">05 · The stack</span><h3>“What is it built on, and where does its context live?”</h3><p>Framework, runtime, models. Listen for a vector database, a cache, a memory table, and Redis.</p></div>
+    <div class="card"><span class="k">05 · The stack</span><h3>“Which framework or harness, and where does the data live?”</h3><p>On-prem or which cloud. Listen for a vector database, a cache, a memory table, and Redis.</p></div>
     <div class="card"><span class="k">06 · The pain</span><h3>“Which turn goes wrong most, and what does that cost?”</h3><p>This is the failed turn you take to the next slide.</p></div>
   </div>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
@@ -808,10 +808,10 @@
   <h2 class="rd-slide__title">What the CIO will ask.</h2>
   <div class="grid obj obj3" style="grid-template-columns: repeat(3, 1fr); bottom: 236px;">
     <div class="card" data-build><span class="k">They say</span><h3>“Is it ready for production?”</h3><p>Four capabilities have been generally available since November 4, 2026, on Redis Cloud or self-managed. Lens and Agent Mesh are in beta.</p><p class="foot">Show · Capability map</p></div>
-    <div class="card" data-build><span class="k">They say</span><h3>“We’re on AWS. AgentCore covers this.”</h3><p>Keep it as the runtime. Its memory and gateway cover part of the gap, on AWS only. Routing, approved answers and portable context are still on them.</p><p class="foot">Show · Frameworks</p></div>
+    <div class="card" data-build><span class="k">They say</span><h3>“We’re on AWS. AgentCore covers this.”</h3><p>Ask why they run more than one cloud. Keep AgentCore as the runtime: its memory and gateway cover part of the gap, on AWS only. Iris runs in every cloud and on-prem.</p><p class="foot">Show · Frameworks</p></div>
     <div class="card" data-build><span class="k">They say</span><h3>“Another platform to own?”</h3><p>Probably not. Most already run Redis, even if it’s open source. Iris builds on Redis their teams know, and replaces the vector DB, cache, memory table and glue.</p><p class="foot">Show · How Redis fits</p></div>
   </div>
-  <div class="trace turn" data-build><span class="k">BEFORE YOU ANSWER</span>“If that’s already working, what made you take this call? What would you want to be better, and what’s stopping it from scaling?”</div>
+  <div class="trace turn" data-build><span class="k">BEFORE YOU ANSWER</span>Concede what’s true. Then ask: “It sounds like it’s working, so what’s the gap between where it is and where you want it to be?”</div>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
 </section>
 
@@ -823,7 +823,7 @@
     <div class="card" data-build><span class="k">They say</span><h3>“Will the agent touch our raw data?”</h3><p>No. Context Gateway exposes governed tools over one MCP endpoint, so the model never writes its own SQL.</p><p class="foot">Show · Context Gateway</p></div>
     <div class="card" data-build><span class="k">They say</span><h3>“We can’t lock context into one vendor.”</h3><p>They don’t have to. Context and memory live in their own Redis, in any cloud or on-prem. The new industry group leaves memory inside each platform, so memory is the part to own.</p><p class="foot">Show · Market shift</p></div>
   </div>
-  <div class="trace turn" data-build><span class="k">BEFORE YOU ANSWER</span>“If that’s already working, what made you take this call? What would you want to be better, and what’s stopping it from scaling?”</div>
+  <div class="trace turn" data-build><span class="k">BEFORE YOU ANSWER</span>Concede what’s true. Then ask: “It sounds like it’s working, so what’s the gap between where it is and where you want it to be?”</div>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
 </section>
 
@@ -835,22 +835,22 @@
     <div class="card" data-build><span class="k">They say</span><h3>“Context windows keep getting bigger.”</h3><p>Bigger isn’t better. More tokens means slower, costlier and less accurate, and past the limit the turn fails.</p><p class="foot">Show · Too much context</p></div>
     <div class="card" data-build><span class="k">They say</span><h3>“We’ll fine-tune the model instead.”</h3><p>Fine-tuning teaches yesterday’s patterns. It can’t know today’s balance or who is asking. That comes from context, every turn.</p><p class="foot">Show · LLM analogy</p></div>
   </div>
-  <div class="trace turn" data-build><span class="k">BEFORE YOU ANSWER</span>“If that’s already working, what made you take this call? What would you want to be better, and what’s stopping it from scaling?”</div>
+  <div class="trace turn" data-build><span class="k">BEFORE YOU ANSWER</span>Concede what’s true. Then ask: “It sounds like it’s working, so what’s the gap between where it is and where you want it to be?”</div>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
 </section>
 
 <section class="rd-slide theme-midnight has-eyebrow" data-screen-label="Competition">
-  <p class="rd-slide__eyebrow eyebrow-top">Objections · competition, build versus buy, price</p>
+  <p class="rd-slide__eyebrow eyebrow-top">Objections · alternatives, architecture, price</p>
   <h2 class="rd-slide__title">The questions the personas didn’t cover.</h2>
   <div class="grid obj obj6" style="grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; top: 200px; bottom: 236px;">
-    <div class="card" data-build><span class="k">They say</span><h3>“We use Mem0 or Zep for memory.”</h3><p>Memory is one of five context jobs. Ask whether they need recall only, or cross-session memory plus live state on infrastructure they already run.</p></div>
-    <div class="card" data-build><span class="k">They say</span><h3>“Semantic routing is fifty lines of code.”</h3><p>For a demo, yes. In production it needs access control per router, live edits with no redeploy, and a trace. Ask who owns that code today.</p></div>
-    <div class="card" data-build><span class="k">They say</span><h3>“We already have observability.”</h3><p>Keep it. Lens (beta) adds what those tools miss: the context that reached the model from Memory, Playbooks and Gateway.</p></div>
-    <div class="card" data-build><span class="k">They say</span><h3>“How fast is it, really?”</h3><p>Figures in this deck are illustrative. Agree a P95 target and measure it in the proof of value, embedding step included.</p></div>
-    <div class="card" data-build><span class="k">They say</span><h3>“Where does our data go?”</h3><p>Intents, playbooks and memories live in Redis databases they own. For embeddings, extraction and retention detail, bring your solution architect.</p></div>
-    <div class="card" data-build><span class="k">They say</span><h3>“What does it cost?”</h3><p>Don’t quote from this deck. Use the Iris pricing enablement deck and calculator, and #ask-iris for anything bespoke.</p></div>
+    <div class="card" data-build><span class="k">They say</span><h3>“We already use Elastic for this.”</h3><p>Elastic is retrieval over vector search. Approved answers, intent routing and agent memory are not in it.</p></div>
+    <div class="card" data-build><span class="k">They say</span><h3>“We already run an MCP gateway.”</h3><p>They overlap. Context Gateway can replace it or sit beside it. The difference is cached tool results and hot data close to the agent.</p></div>
+    <div class="card" data-build><span class="k">They say</span><h3>“Do we have to copy our data into Redis?”</h3><p>No. The gateway proxies the MCP servers they already run. Copy only the hot data that needs millisecond reads.</p></div>
+    <div class="card" data-build><span class="k">They say</span><h3>“Is it a workflow engine?”</h3><p>No, on purpose. It is composable context services that plug into LangGraph, n8n or their own harness.</p></div>
+    <div class="card" data-build><span class="k">They say</span><h3>“We’ll build it ourselves.”</h3><p>Many already do, on Redis. Iris packages the pattern teams keep rebuilding. Ask who owns that code today.</p></div>
+    <div class="card" data-build><span class="k">They say</span><h3>“What does it cost?”</h3><p>Give the model, not a number. Collect sizing inputs, bring a cost model to the second meeting, and confirm with deal desk.</p></div>
   </div>
-  <div class="trace turn" data-build><span class="k">BEFORE YOU ANSWER</span>“If that’s already working, what made you take this call? What would you want to be better, and what’s stopping it from scaling?”</div>
+  <div class="trace turn" data-build><span class="k">BEFORE YOU ANSWER</span>Concede what’s true. Then ask: “It sounds like it’s working, so what’s the gap between where it is and where you want it to be?”</div>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
 </section>
 
@@ -992,7 +992,7 @@
   <div class="grid pov" style="grid-template-columns: 1.1fr 1fr 1fr; top: 210px;">
     <div class="card"><span class="k">Capture the baseline</span><ul><li>Top intents by volume, and how routing works today</li><li>Model calls and tokens per turn</li><li>P95 latency and monthly LLM spend</li><li>Wrong-answer and escalation rate</li><li>How answers get approved, how agents reach data</li><li>Framework, runtime, and existing Redis footprint</li></ul></div>
     <div class="card value"><span class="k">Agree success up front</span><ul><li>Model calls per turn, down by an agreed amount</li><li>Routing accuracy no worse than today, on 200+ labelled messages</li><li>P95 latency, measured end to end</li><li>Cost per 1,000 turns</li><li>Share of questions answered from an approved playbook</li></ul></div>
-    <div class="card"><span class="k">Where to start</span><ul><li>The capability that matches the failed turn</li><li>If unsure: Intent Router and Agent Playbooks are quickest to measure against replayed traffic</li><li>Memory and Gateway touch customer data, so plan for a security review</li><li>Lens and Agent Mesh are beta: validate, don’t commit</li></ul></div>
+    <div class="card"><span class="k">Where to start</span><ul><li>The capability that matches the failed turn</li><li>If unsure: Agent Memory or Agent Playbooks. Keep it narrow; most customers use one to three capabilities</li><li>Memory and Gateway touch customer data, so plan for a security review</li><li>Lens and Agent Mesh are beta: validate, don’t commit</li></ul></div>
   </div>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
 </section>
@@ -1011,7 +1011,7 @@
       </div>
     </div>
   </div>
-  <span class="note">Illustrative · big model $3, small model $0.50 per 1M tokens · combines routing, model choice and early exits · average of four prompts</span>
+  <span class="note">Illustrative · big model $3, small $0.50 per 1M tokens · routing alone is rarely the main saving · average of four prompts</span>
   <div class="rd-slide__footer"><div class="rd-slide__footer-left"><img src="brand/assets/redis-logo.svg" alt="Redis"><span>© <span data-year>2026</span> Redis Ltd. All rights reserved.</span></div><span class="rd-slide__footer-num"></span></div>
 </section>
 
@@ -1021,7 +1021,7 @@
   <p class="rd-slide__subtitle">The Router returns the target. Your app decides whether and how to act on it.</p>
   <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
     <div class="card"><span class="k">Agent routing</span><h3>Right specialist, first time.</h3><p class="hot">Pain: a model call picks the agent, and sometimes picks wrong.</p><p class="foot">Dispatch from the target. The mapping lives with the intent.</p></div>
-    <div class="card"><span class="k">Model selection</span><h3>Small model for simple asks.</h3><p class="hot">Pain: every turn pays large-model prices.</p><p class="foot">Route easy intents to a small model, complex ones to a large one.</p></div>
+    <div class="card"><span class="k">Model selection</span><h3>Small model for simple asks.</h3><p class="hot">Pain: every turn pays large-model prices.</p><p class="foot">Route easy intents to a small model. Rarely the main saving on its own.</p></div>
     <div class="card"><span class="k">Guardrails</span><h3>Stop it before the agent.</h3><p class="hot">Pain: tokens spent deciding to say no.</p><p class="foot">Off-topic or disallowed requests never reach the model.</p></div>
     <div class="card"><span class="k">Workflow dispatch</span><h3>Language in, pipeline out.</h3><p class="hot">Pain: sensitive actions ride on model judgment.</p><p class="foot">Start a governed workflow — like step-up approval — from the intent.</p></div>
   </div>
@@ -1066,7 +1066,7 @@
   </div>
   <div class="aside">
     <div class="card" style="padding:24px 28px; gap:12px;"><span class="k">What it takes</span>
-      <p>A Redis Cloud account, or self-managed on Kubernetes.</p><p>A handful of example phrases per intent.</p><p>Works from any language the team already uses.</p></div>
+      <p>A Redis Cloud account, or self-managed on Kubernetes.</p><p>10 to 20 example phrases per intent.</p><p>Works from any language the team already uses.</p></div>
     <div class="card" style="padding:24px 28px; gap:12px; flex:1;"><span class="k">Talk track</span>
       <p>“No model call decides the route.”</p>
       <p>“The business can add phrases and change thresholds live.”</p>
@@ -1281,7 +1281,7 @@ const FEAT = {
         'WHEN a customer asks about their data:',
         '    FIND the right tool via Context Gateway   // one secure entry point',
         '    ASK model to fill in the tool’s details',
-        '    CALL the tool through the gateway         // rules limit it to this customer',
+        '    CALL the tool through the gateway         // a defined tool, no database password',
         '    ASK model to write the reply',
       ] },
     S: {
@@ -1294,9 +1294,9 @@ const FEAT = {
         with: { steps: [
           L(1, 'Find the right tool', 12, 'Tool: recent transactions'),
           L(2, 'Ask model to fill in details', 420, 'Last 5 transactions', { tok: 560, llm: 1 }),
-          L(3, 'Call tool through the gateway', 38, '5 rows · only this customer’s', { cls: 'ok' }),
+          L(3, 'Call tool through the gateway', 38, '5 rows · the app passed the customer’s identity', { cls: 'ok' }),
           L(4, 'Ask model to write the reply', 560, 'Reply written', { tok: 710, llm: 1 })],
-          answer: 'Your last 5: Netflix $15.99, Coles $64.20, Opal $8.40, Spotify $11.99, Uber $19.80.', ok: 'ok', verdict: 'Governed tool, limited to this customer. No database password in the agent.' } },
+          answer: 'Your last 5: Netflix $15.99, Coles $64.20, Opal $8.40, Spotify $11.99, Uber $19.80.', ok: 'ok', verdict: 'A defined tool, called with the identity the app passed. No database password in the agent.' } },
       limit: { q: 'What’s my card limit?', ctx: 'asked again 2 minutes later',
         without: { steps: [
           L(2, 'Ask big model to write a query', 1380, 'Query: card limit for this customer', { tok: 2650, llm: 1 }),
@@ -1469,7 +1469,7 @@ document.getElementById('codeSlide').innerHTML = [
   '// 1. Create a router in Redis Cloud',
   'CREATE router "retail-banking"',
   '',
-  '// 2. Describe what customers want, with a few example phrases',
+  '// 2. Describe what customers want, with 10 to 20 example phrases each',
   'ADD intent "check balance"',
   '    examples: "what is my balance", "how much is in my account"',
   '    then do:  look up the balance',
@@ -1496,7 +1496,7 @@ document.getElementById('codeSlide').innerHTML = [
       T('route', 'router', 'intent: check balance · 93% · then: look up balance', 9),
       T('recall', 'playbooks', 'no approved FAQ for a live balance · skip', 4),
       T('recall', 'memory', 'recalled: “default account: checking” · “saving for Tokyo, $200/mo”', 6),
-      T('retrieve', 'gateway', 'balance lookup → $4,218.52 · only this customer’s data', 41),
+      T('retrieve', 'gateway', 'balance lookup → $4,218.52 · a defined tool, not model-written SQL', 41),
       T('answer', 'llm', 'reply written from message + 2 facts + 1 lookup · 340 tokens', 290, { tok: 340, llm: 1 }),
       T('record', 'memory', 'message saved · new facts extracted in the background', 3),
       T('record', 'lens', 'turn traced · 6 steps · 3 pieces of context reached the model', 0)],
@@ -1563,12 +1563,6 @@ document.getElementById('codeSlide').innerHTML = [
 /* ============ capability slides (12–16) ============ */
 (() => {
   const CAPS = [
-    { sim: 'router', sw: ['Intent Router · without', 'First, the agent has to guess what you meant.', 'Today that guess is a model call. Click a prompt and watch the turn.'], sv: ['Intent Router · with', 'Route first. Think only when you need to.', 'Same app, same prompts. The route is a vector search over examples you control.'],
-      eb: 'Intent Router', acc: 'var(--rd-blue-03)', ico: 'switch', t: 'Know what they want before the model does.', s: 'Intents the team defines, matched by meaning. The router returns the target; the application decides what to call.',
-      p: ['A model call picks the tool on every message.', 'Every tool description rides along in every prompt.', 'Sensitive actions depend on the model’s judgment.'], pc: 'Tokens and seconds spent before any work starts.',
-      v: ['Match the message to example phrases. No model call to route.', 'Fix a miss by adding a phrase. No retraining, no redeploy.', 'Send sensitive intents to an approval workflow.'], vc: 'Faster first step, cheaper turns, and matches you can explain.',
-      ask: '“How does your agent decide what to do with a message, and what happens when it picks wrong?”', lf: 'a classifier prompt · every tool in every prompt · misroutes nobody can explain',
-      tr: '“What is my bank account balance?” → intent: check balance · 93% match · target: balance lookup · 9 ms' },
     { sim: 'memory', sw: ['Without memory · transcript replay', 'Your agent forgets, or pays to remember everything.', 'New session: it forgot. Long session: it replays every turn.'], sv: ['With Redis Agent Memory', 'Recall what matters. Record as you go.', 'Session events plus long-term memories extracted in the background.'],
       eb: 'Agent Memory', acc: 'var(--rd-yellow-05)', ico: 'memory', t: 'Remember the user, not the whole transcript.', s: 'Session and long-term memory, scoped by user, session, or namespace.',
       p: ['Replay the full conversation on every turn.', 'The agent forgets the user between sessions.', 'You hand-write rules for what to keep.'], pc: 'Prompts bloat every turn. Users repeat themselves.',
@@ -1587,10 +1581,16 @@ document.getElementById('codeSlide').innerHTML = [
       v: ['One MCP endpoint across their MCP servers and Redis data.', 'Describe the data once and the tools are generated.', 'Repeat calls can come from a cache, for results that stay valid.'], vc: 'Governed access, fewer integrations, faster repeat calls.',
       ask: '“How does your agent reach customer data today, and who signed off on that access?”', lf: 'database credentials in the agent · model-written SQL · a launch waiting on security review',
       tr: 'Balance lookup through the gateway → a defined tool, not a query the model wrote · 41 ms' },
+    { sim: 'router', sw: ['Intent Router · without', 'First, the agent has to guess what you meant.', 'Today that guess is a model call. Click a prompt and watch the turn.'], sv: ['Intent Router · with', 'Route first. Think only when you need to.', 'Same app, same prompts. The route is a vector search over examples you control.'],
+      eb: 'Intent Router', acc: 'var(--rd-blue-03)', ico: 'switch', t: 'Know what they want before the model does.', s: 'Intents the team defines, matched by meaning. The router returns the target; the application decides what to call.',
+      p: ['A model call picks the tool on every message.', 'Every tool description rides along in every prompt.', 'Sensitive actions depend on the model’s judgment.'], pc: 'Tokens and seconds spent before any work starts.',
+      v: ['Match the message to example phrases, 10 to 20 per intent. No model call to route.', 'Block off-topic requests and send sensitive ones to an approval workflow.', 'Below the bar, fall back to the model. Fix a miss by adding a phrase.'], vc: 'Predictable routing and guardrails you can explain. Rarely the main cost saving.',
+      ask: '“How does your agent decide what to do with a message, and what happens when it picks wrong?”', lf: 'a classifier prompt · every tool in every prompt · misroutes nobody can explain',
+      tr: '“What is my bank account balance?” → intent: check balance · 93% match · target: balance lookup · 9 ms' },
   ];
   const tpl = document.getElementById('capTpl'), slot0 = document.getElementById('capSlot0'), slot = document.getElementById('capSlot'), simSlot = document.getElementById('simSlot');
   const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
-  const NAV = ['Intent Router', 'Agent Memory', 'Agent Playbooks', 'Context Gateway', 'Lens', 'Agent Mesh'];
+  const NAV = ['Agent Memory', 'Agent Playbooks', 'Context Gateway', 'Intent Router', 'Lens', 'Agent Mesh'];
   const dress = (s, acc, ico, on) => { // accent, icon tile and "where am I in the six" marker
     s.classList.add('capx'); s.style.setProperty('--acc', acc);
     s.querySelector('.rd-slide__subtitle').insertAdjacentHTML('afterend',
@@ -1645,7 +1645,7 @@ if (EV) {
 // speaker notes are keyed by slide label, so reordering slides never shifts them
 const NOTES = {
  "Cover": "This session has one job: make your next Iris conversation better. We follow one banking customer, Jane, through one conversation, and use it to explain all six capabilities and how to choose where to start.",
- "Why now": "Three independent sources, one pattern. Gartner forecasts over 40% of agentic projects cancelled by end of 2027 on cost, value and risk. MIT found about 95% of pilots with no measurable profit impact, and blamed tools that do not retain context or learn. Our own research: 98% say context matters, 2% say their agents work reliably across systems. Be precise when you quote these: Gartner is a forecast, and the MIT figure means no measurable return, not failure. Per-token prices are falling but bills rise because agents make many model calls per task.",
+ "Why now": "Three independent sources, one pattern. Gartner forecasts over 40% of agentic projects cancelled by end of 2027 on cost, value and risk. MIT found about 95% of pilots with no measurable profit impact, and blamed tools that do not retain context or learn. Our own research: 98% say context matters, 2% say their agents work reliably across systems. Be precise when you quote these: Gartner is a forecast, and the MIT figure means no measurable return, not failure. Per-token prices are falling but bills rise because agents make many model calls per task. For the full narrative delivered live, watch Simba Khadder at the Ericsson review, November 5, 03:05 to 13:33 on Gong.",
  "RAG to agentic": "How we got here, roughly 2022 to today. Watch the model’s job change. Chatbots answered from memory. RAG wrote from documents we handed over. Agents decide the next step, call tools and write the reply, many times per turn. What grew is the context and tools around the model. That is where the hard part moved.",
  "Foundations": "Section one: what happens in one chat turn, and why the context window decides how good the answer is. Two of these slides are interactive: let the room play with them.",
  "Chat turn example": "One concrete turn. Jane types: what is my bank account balance? The agent works out she wants a balance, recalls that checking is her default, fetches the live balance, the model writes the reply, and the turn is logged. Six jobs for one simple question. We come back to Jane all session.",
@@ -1655,21 +1655,21 @@ const NOTES = {
  "Where Iris fits": "Section two: how customers build agents today, the gap that leaves, and where Redis Iris sits.",
  "Frameworks": "Customers write agents with a framework or SDK, run them on a runtime such as Bedrock AgentCore, and connect things with MCP and A2A. Click through: every layer comes with the stack except one. The context layer in the middle is hollow: memory, approved answers, governed data, speed, debugging. That gap is where agents stall.",
  "Where you sit": "Start where they are. Most teams have a demo built from a model provider, a vector database, a cache, a home-grown memory table, and a prompt that doubles as a router. Two stats, both sourced on the slide. Note the 43% figure is developers building agents, from the Stack Overflow survey. Say it that way.",
- "How Redis fits": "Same picture, gap closed. Each gap maps to a capability. Four are generally available. Lens and Agent Mesh are in beta, and say so every time. They keep their framework and runtime, and their data stays in their own Redis.",
+ "How Redis fits": "Same picture, gap closed. Each gap maps to a capability. Four are generally available. Lens and Agent Mesh are in beta, and say so every time. They keep their framework and runtime, and their data stays in their own Redis. Iris is six composable context services, not an orchestrator or a workflow engine. Most customers use one to three of them.",
  "Request flow": "This is the whiteboard version. Iris does up to four things around the model call: route, recall, retrieve, record. The application calls the Intent Router by SDK or REST. Playbooks and Memory are reached by SDK, HTTP or MCP. The agent calls Context Gateway as one MCP endpoint. The model call stays theirs, and is skipped when an approved answer fits. If an architect asks where embeddings or memory extraction run, do not guess: take it to your solution architect or #ask-iris.",
  "One conversation": "Section three: Jane’s conversation, four moments, six capabilities.",
  "Full turn": "Click the four prompts in order. The balance question uses routing, memory and the gateway. The dispute question is answered from an approved playbook with no model call. The fee complaint shows Lens: the team opens the trace and sees the stale document that reached the model. The summary shows Agent Mesh recovering from a dropped connection. Watch the counter on the right: no turn uses all six. Lens and Agent Mesh are beta.",
- "Capability map": "The same conversation as a table. One row per capability: its status, the moment it appears, the one thing to remember, and where it runs. Agent Mesh in beta is an SDK and is not yet qualified on Redis Cloud. Availability moves quickly, so confirm per deal.",
- "Intent Router": "Each capability slide has the same shape: the symptom, what Iris does, the question to ask, and where it shows up in Jane’s turn. Intent Router: the application gets an intent and a target with no model call, and decides what to call.",
- "Compare": "An illustrative workflow comparison, not a routing benchmark. The baseline is one tool-calling model call plus one reply call. The saving combines three things: no model call to route, a smaller model for simple replies, and early exits for blocked or sensitive requests. The last figure isolates the routing call alone. In a real deal, replace these with the customer’s own numbers.",
+ "Capability map": "The same conversation as a table. One row per capability: its status, the moment it appears, the one thing to remember, and where it runs. Agent Mesh in beta is an SDK and is not yet qualified on Redis Cloud. Availability moves quickly, so confirm per deal. Nobody has to buy all six: most customers use one to three.",
+ "Intent Router": "Intent Router comes last of the four on purpose. The application gets an intent and a target with no model call, and decides what to call. Sell it on predictable routing and guardrails: blocking off-topic requests and sending sensitive ones to an approval workflow. Concede that routing to a cheaper model is rarely the main saving; memory and answer reuse are. Plan on 10 to 20 example phrases per intent, with a fallback to the model below the threshold.",
+ "Compare": "An illustrative workflow comparison, not a routing benchmark. The baseline is one tool-calling model call plus one reply call. The saving combines three things: no model call to route, a smaller model for simple replies, and early exits for blocked or sensitive requests. The last figure isolates the routing call alone. In a real deal, replace these with the customer’s own numbers. Be candid: routing alone is rarely the main saving. Customers with their own data have said so, and memory and answer reuse are the bigger levers.",
  "Use cases": "Four ways teams use the router: agent routing, model selection, guardrails, workflow dispatch. The router never runs the target. It returns it, and the application decides.",
- "Agent Memory": "Agent Memory. Two failure modes today: the agent forgets the user between sessions, or the team replays the whole transcript and pays for it every turn. The question to ask is on the slide.",
+ "Agent Memory": "Each capability slide has the same shape: the symptom, what Iris does, the question to ask, and where it shows up in Jane’s turn. Memory comes first because it is the usual entry point: it personalises and cuts relearning at once, and the rest builds on it. The line that lands: agents are like the TV show Severance. Every call starts from scratch, so the thousandth call is as uninformed as the first. The second argument is ownership: session data and learned context are the customer’s asset, not the model vendor’s. To hear it done well, watch Tyler Hutcherson at the CVS Health workshop, November 9, 13:15 to 30:02 on Gong.",
  "Agent Playbooks": "Agent Playbooks, formerly LangCache. Publish the answers and procedures the business approved. An approved answer returns with no model call. This is the capability behind today’s customer proof.",
- "Context Gateway": "Context Gateway. One MCP endpoint in front of their MCP servers and Redis data. The agent calls defined tools instead of holding database credentials or writing its own SQL. Access is granted per gateway, so talk about which tools a gateway exposes.",
+ "Context Gateway": "Context Gateway. One MCP endpoint in front of their MCP servers and Redis data. The agent calls defined tools instead of holding database credentials or writing its own SQL. Access is granted per gateway, so talk about which tools a gateway exposes. Be candid on identity: how one user is identified across sessions and agents is not standardised anywhere in the industry yet. The common pattern is that the application passes the user’s token through. Offer an engineer-to-engineer session for the detail.",
  "Beta capabilities": "Lens and Agent Mesh, both in beta. Lens shows what entered the prompt on every turn. Agent Mesh lets a long reply survive a dropped connection, so it only matters for long-running answers or mobile and voice channels. Lead with the question, not the feature, and do not commit dates.",
  "Proof": "Be exact about what these prove. All three are answer-reuse results from Agent Playbooks, which was LangCache. They are not whole-platform results. Check the Flockjay Iris page for current wording and reference status before you quote any of them, in particular whether a figure is achieved or a target.",
  "Discovery": "Section four, and the reason for the session: how to choose where to start.",
- "First questions": "Before any capability comes up, find out what they actually run. What is in production. Whether the agents face customers or staff. Whether they are interactive, like chat and voice, or headless background agents. Then ask them to walk you through one turn, and map what you hear to route, recall, retrieve and record. Finish on the turn that goes wrong most: that is the failed turn you carry into the next slide.",
+ "First questions": "Before any capability comes up, find out what they actually run. What is in production. Whether the agents face customers or staff. Whether they are interactive, like chat and voice, or headless background agents. Then ask them to walk you through one turn, and map what you hear to route, recall, retrieve and record. Finish on the turn that goes wrong most: that is the failed turn you carry into the next slide. Three more things to pin down early: whether you are talking to the application team or the platform team, which framework or coding harness they have standardised on, and where the data lives.",
  "Symptom to capability": "Listen for the symptom in the customer’s own words, then evaluate the matching capability, then agree how you would prove it helped. Six rows, one per capability.",
  "Qualify": "Green flags, red flags, and who to call. The strongest signal is an agent in production, or a date, plus a cost or trust problem someone is already complaining about.",
  "Call plan": "The first call is discovery, not a pitch. The opening questions come from the Redis Iris demo script. The pattern is situation, pain, impact, then match one capability and play it back. The Flockjay discovery roleplay scores exactly this. The ask is a technical deep dive with your solution architect: one workflow, one named owner, one measurable outcome.",
@@ -1677,12 +1677,12 @@ const NOTES = {
  "Personas": "Section five: what the CIO, the enterprise architect and the AI developer will ask. Their full profiles are in the appendix.",
  "Market shift": "Early AI projects were scattered. Now companies are pulling them together: centers of excellence, reference architectures, governance, observability. On December 7, 2026, Nvidia, OpenAI, Microsoft and Notion formed the Interoperable Context group to make agent context portable. Note what is out of scope: memories and chat history stay inside each platform. That is the argument for owning memory in your own Redis.",
  "CIO": "The CIO owns AI strategy, budget and risk. Start with goals, then click through today and where they want to go. Iris lands as one context layer the center of excellence can standardize on.",
- "CIO objections": "Objections from the CIO. Give the short answer, then go to the slide named on the card. Before answering any “we already have that”, turn it into a question: if it is already working, what made them take the call, what would they want to be better, and what is stopping it from scaling? Their answer is the real objection.",
+ "CIO objections": "Objections from the CIO. Give the short answer, then go to the slide named on the card. Before answering any “we already have that”, turn it into a question: it sounds like it is working, so what is the gap between where it is and where they want it to be? Their answer is the real objection. And concede what is true: Iris is not a workflow engine, routing alone saves little, and identity across agents is unsolved industry-wide. Candour is what wins these calls. On AgentCore or any single-cloud service, ask why they run more than one cloud, then lead with portability. Memory retrieval accuracy on public benchmarks is the second argument, but those numbers move, so check them before you quote any.",
  "Enterprise Architect": "The enterprise architect defines the standard every team builds on. Iris lands as the context box in their reference architecture.",
- "Enterprise Architect objections": "Objections from the enterprise architect. On lock-in, the industry group covers files, instructions and skills, and leaves memory inside each platform. Memory is the part to own. Before answering any “we already have that”, turn it into a question: if it is already working, what made them take the call, what would they want to be better, and what is stopping it from scaling? Their answer is the real objection.",
+ "Enterprise Architect objections": "Objections from the enterprise architect. On lock-in, the industry group covers files, instructions and skills, and leaves memory inside each platform. Memory is the part to own. Before answering any “we already have that”, turn it into a question: it sounds like it is working, so what is the gap between where it is and where they want it to be? Their answer is the real objection. And concede what is true: Iris is not a workflow engine, routing alone saves little, and identity across agents is unsolved industry-wide. Candour is what wins these calls.",
  "AI Developer": "The AI developer builds and runs the agent, and gets paged when a turn goes wrong. Iris drops in under the framework they chose.",
- "AI Developer objections": "Objections from the AI developer. For the context-window question, go back to the too-much-context slider. Before answering any “we already have that”, turn it into a question: if it is already working, what made them take the call, what would they want to be better, and what is stopping it from scaling? Their answer is the real objection.",
- "Competition": "Six questions the persona slides do not cover. For anything on data handling, latency or price, do not improvise: bring your solution architect, measure it in the proof of value, and use the pricing enablement deck. Before answering any “we already have that”, turn it into a question: if it is already working, what made them take the call, what would they want to be better, and what is stopping it from scaling? Their answer is the real objection.",
+ "AI Developer objections": "Objections from the AI developer. For the context-window question, go back to the too-much-context slider. Before answering any “we already have that”, turn it into a question: it sounds like it is working, so what is the gap between where it is and where they want it to be? Their answer is the real objection. And concede what is true: Iris is not a workflow engine, routing alone saves little, and identity across agents is unsolved industry-wide. Candour is what wins these calls.",
+ "Competition": "Six objections from recent customer calls. Elastic: it is retrieval, not memory, routing or approved answers. Other MCP gateways: they overlap, and Context Gateway can sit beside one; the edge is tool caching and hot data. Copying data: the gateway proxies their existing MCP servers. Workflow engine: no, by design. Build it ourselves: Iris packages what teams keep rebuilding on Redis. Cost: some buyers want a cost model before any deep dive, so bring one to the second meeting; use the pricing enablement deck and confirm with deal desk. Before answering any “we already have that”, turn it into a question: it sounds like it is working, so what is the gap between where it is and where they want it to be? Their answer is the real objection. And concede what is true: Iris is not a workflow engine, routing alone saves little, and identity across agents is unsolved industry-wide. Candour is what wins these calls.",
  "Field exercise": "Run this live. Three example failed turns, then five minutes in pairs with a failed turn from a real account: name the capability, the question, and the one metric.",
  "Get started": "Four actions for this week. One account, one practice run on Flockjay, one failed turn, one metric.",
  "Appendix": "Appendix: glossary, the interactive deep dives, and sources. Use these on demand.",
@@ -1690,7 +1690,7 @@ const NOTES = {
  "Chat turn": "The same six jobs through a builder’s eyes. One click per card: the problem, then what it needs.",
  "Too much context": "Click the presets: lean window, full chat history, every document and tool, everything. Watch the balance get buried and the cost and wait climb. The figures are illustrative; the direction is supported by Chroma’s Context Rot study and LOCA-bench.",
  "Good vs bad context": "Same model, different window. Three ways context goes wrong: too little, too much, wrong or stale.",
- "Playground": "A router holds intents. Each has a few example phrases and a target. Click “How much have I got left?” and it misses. Add one example and run it again. No retraining, no redeploy.",
+ "Playground": "A router holds intents. Each has example phrases, 10 to 20 in practice, and a target. Click “How much have I got left?” and it misses. Add one example and run it again. No retraining, no redeploy.",
  "Code": "What a developer does, in plain English. The sales point is step four: fixing a miss is adding a phrase, not a project.",
  "Intent Router · without": "How most teams route today: hand the model every tool description and let it pick. Click the prompts and watch the paraphrase and the transfer go wrong. Illustrative figures.",
  "Intent Router · with": "Same app, same prompts, with Intent Router in front. No model call decides where the message goes.",
